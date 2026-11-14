@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Strength Circuit map</title>
+<rect width="880" height="460" rx="10" fill="#171b24"/>
+<text x="20" y="36" font-size="22" font-weight="600" fill="#f2f4f8">Strength Circuit</text>
+<text x="860" y="34" font-size="13" text-anchor="end" fill="#aab3c5">Orgrimmar  |  /aic map org-strength</text>
+<rect x="20" y="60" width="540" height="360" rx="6" fill="#10131a"/>
+<polygon points="182,168 225.2,157.2 279.2,168 327.8,171.6 371,214.8 376.4,247.2 344,276 354.8,312 344,348 333.2,391.2 290,405.6 252.2,398.4 236,355.2 225.2,319.2 236,276 214.4,247.2 171.2,225.6 160.4,196.8 165.8,175.2" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="411.5,96 441.2,103.2 462.8,128.4 473.6,157.2 462.8,186 441.2,207.6 411.5,214.8 381.8,207.6 360.2,186 349.4,157.2 360.2,128.4 381.8,103.2" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="435.8,70.8 462.8,81.6 462.8,110.4 435.8,121.2 408.8,110.4 408.8,81.6" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="79.4,247.2 101,240 138.8,254.4 182,261.6 214.4,286.8 236,312 246.8,340.8 241.4,384 203.6,384 182,348 187.4,319.2 165.8,290.4 128,283.2 128,312 101,312 90.2,276" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="284.6" y="322.8" font-size="11" text-anchor="middle" fill="#8f9ab0">Bank</text>
+<text x="338.6" y="286.8" font-size="11" text-anchor="middle" fill="#8f9ab0">Auction House</text>
+<text x="203.6" y="153.6" font-size="11" text-anchor="middle" fill="#8f9ab0">Grommash Hold</text>
+<text x="392.6" y="232.8" font-size="11" text-anchor="middle" fill="#8f9ab0">The Drag</text>
+<text x="414.2" y="157.2" font-size="11" text-anchor="middle" fill="#8f9ab0">Valley of Honor</text>
+<text x="149.6" y="330" font-size="11" text-anchor="middle" fill="#8f9ab0">Valley of Spirits</text>
+<text x="273.8" y="240" font-size="11" text-anchor="middle" fill="#8f9ab0">Cleft of Shadow</text>
+<text x="284.6" y="391.2" font-size="11" text-anchor="middle" fill="#8f9ab0">South Gate</text>
+<polygon points="253.28,285 271.1,275.28 298.1,275.28 311.6,284.28 313.22,301.2 310.52,321 299.72,337.2 279.2,343.68 260.3,337.2 250.04,320.28 248.42,301.2" fill="#e8604c" fill-opacity="0.25" stroke="#e8604c" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="580" y="60" width="280" height="360" rx="6" fill="#10131a"/>
+<polygon points="630.75,145.67 688.5,114.17 776,114.17 819.75,143.33 825,198.17 816.25,262.33 781.25,314.83 714.75,335.83 653.5,314.83 620.25,260 615,198.17" fill="#e8604c" fill-opacity="0.12" stroke="#e8604c" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="630.75" cy="145.67" r="10" fill="#e8604c"/><text x="630.75" y="149.67" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">1</text>
+<circle cx="688.5" cy="114.17" r="10" fill="#e8604c"/><text x="688.5" y="118.17" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">2</text>
+<circle cx="776" cy="114.17" r="10" fill="#e8604c"/><text x="776" y="118.17" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">3</text>
+<circle cx="819.75" cy="143.33" r="10" fill="#e8604c"/><text x="819.75" y="147.33" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">4</text>
+<circle cx="825" cy="198.17" r="10" fill="#e8604c"/><text x="825" y="202.17" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">5</text>
+<circle cx="816.25" cy="262.33" r="10" fill="#e8604c"/><text x="816.25" y="266.33" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">6</text>
+<circle cx="781.25" cy="314.83" r="10" fill="#e8604c"/><text x="781.25" y="318.83" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">7</text>
+<circle cx="714.75" cy="335.83" r="10" fill="#e8604c"/><text x="714.75" y="339.83" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">8</text>
+<circle cx="653.5" cy="314.83" r="10" fill="#e8604c"/><text x="653.5" y="318.83" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">9</text>
+<circle cx="620.25" cy="260" r="10" fill="#e8604c"/><text x="620.25" y="264" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">10</text>
+<circle cx="615" cy="198.17" r="10" fill="#e8604c"/><text x="615" y="202.17" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">11</text>
+<text x="720" y="406" font-size="12" text-anchor="middle" fill="#aab3c5">11 checkpoints, either direction</text>
+<text x="20" y="446" font-size="12" fill="#8f9ab0">Traced from the city map, minimap and guard paths. Not calibrated or run in game yet.</text>
+</svg>

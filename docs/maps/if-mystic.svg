@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Mystic Ward Circuit map</title>
+<rect width="880" height="460" rx="10" fill="#171b24"/>
+<text x="20" y="36" font-size="22" font-weight="600" fill="#f2f4f8">Mystic Ward Circuit</text>
+<text x="860" y="34" font-size="13" text-anchor="end" fill="#aab3c5">Ironforge  |  /aic map if-mystic</text>
+<rect x="20" y="60" width="540" height="360" rx="6" fill="#10131a"/>
+<polygon points="128,160.8 128,88.8 192.8,67.2 246.8,81.6 333.2,78 387.2,67.2 462.8,88.8 489.8,132 473.6,182.4 408.8,189.6 441.2,211.2 506,225.6 506,276 441.2,268.8 419.6,297.6 452,391.2 333.2,405.6 268.4,391.2 182,384 95.6,340.8 101,276 117.2,222" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="279.2" y="222" font-size="11" text-anchor="middle" fill="#8f9ab0">The Great Forge</text>
+<text x="117.2" y="319.2" font-size="11" text-anchor="middle" fill="#8f9ab0">The Commons</text>
+<text x="381.8" y="189.6" font-size="11" text-anchor="middle" fill="#8f9ab0">Tinker Town</text>
+<text x="176.6" y="171.6" font-size="11" text-anchor="middle" fill="#8f9ab0">Mystic Ward</text>
+<text x="365.6" y="391.2" font-size="11" text-anchor="middle" fill="#8f9ab0">Military Ward</text>
+<text x="408.8" y="124.8" font-size="11" text-anchor="middle" fill="#8f9ab0">Hall of Explorers</text>
+<text x="273.8" y="114" font-size="11" text-anchor="middle" fill="#8f9ab0">Forlorn Cavern</text>
+<text x="473.6" y="250.8" font-size="11" text-anchor="middle" fill="#8f9ab0">Deeprun Tram</text>
+<polygon points="186.32,104.64 197.66,109.68 202.52,121.2 197.66,132.72 186.32,137.76 174.98,132.72 170.12,121.2 174.98,109.68" fill="#5aa2f0" fill-opacity="0.25" stroke="#5aa2f0" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="580" y="60" width="280" height="360" rx="6" fill="#10131a"/>
+<polygon points="720,117.67 793.5,150.33 825,225 793.5,299.67 720,332.33 646.5,299.67 615,225 646.5,150.33" fill="#5aa2f0" fill-opacity="0.12" stroke="#5aa2f0" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="720" cy="117.67" r="10" fill="#5aa2f0"/><text x="720" y="121.67" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">1</text>
+<circle cx="793.5" cy="150.33" r="10" fill="#5aa2f0"/><text x="793.5" y="154.33" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">2</text>
+<circle cx="825" cy="225" r="10" fill="#5aa2f0"/><text x="825" y="229" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">3</text>
+<circle cx="793.5" cy="299.67" r="10" fill="#5aa2f0"/><text x="793.5" y="303.67" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">4</text>
+<circle cx="720" cy="332.33" r="10" fill="#5aa2f0"/><text x="720" y="336.33" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">5</text>
+<circle cx="646.5" cy="299.67" r="10" fill="#5aa2f0"/><text x="646.5" y="303.67" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">6</text>
+<circle cx="615" cy="225" r="10" fill="#5aa2f0"/><text x="615" y="229" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">7</text>
+<circle cx="646.5" cy="150.33" r="10" fill="#5aa2f0"/><text x="646.5" y="154.33" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">8</text>
+<text x="720" y="406" font-size="12" text-anchor="middle" fill="#aab3c5">8 checkpoints, either direction</text>
+<text x="20" y="446" font-size="12" fill="#8f9ab0">Traced from the city map, minimap and guard paths. Not calibrated or run in game yet.</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Elder Rise Derby map</title>
+<rect width="880" height="460" rx="10" fill="#171b24"/>
+<text x="20" y="36" font-size="22" font-weight="600" fill="#f2f4f8">Elder Rise Derby</text>
+<text x="860" y="34" font-size="13" text-anchor="end" fill="#aab3c5">Thunder Bluff  |  /aic map tb-elder</text>
+<rect x="20" y="60" width="540" height="360" rx="6" fill="#10131a"/>
+<polygon points="190.1,225.6 219.8,187.8 265.7,171.6 308.9,180.6 352.1,195 379.1,225.6 373.7,261.6 344,286.8 295.4,304.8 257.6,308.4 222.5,306.6 195.5,283.2 187.4,254.4" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="117.2,110.4 149.6,94.2 187.4,103.2 195.5,139.2 171.2,168 128,168 111.8,139.2" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="392.6,124.8 435.8,114 479,128.4 484.4,168 452,193.2 408.8,189.6 387.2,160.8" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="290,326.4 327.8,315.6 365.6,326.4 376.4,362.4 344,391.2 306.2,387.6 284.6,358.8" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="284.6" y="240" font-size="11" text-anchor="middle" fill="#8f9ab0">Central mesa</text>
+<text x="155" y="193.2" font-size="11" text-anchor="middle" fill="#8f9ab0">Spirit Rise</text>
+<text x="435.8" y="211.2" font-size="11" text-anchor="middle" fill="#8f9ab0">Elder Rise</text>
+<text x="414.2" y="366" font-size="11" text-anchor="middle" fill="#8f9ab0">Hunter Rise</text>
+<polygon points="435.8,133.08 456.86,140.64 465.5,158.28 456.86,175.92 435.8,183.48 414.74,175.92 406.1,158.28 414.74,140.64" fill="#e8604c" fill-opacity="0.25" stroke="#e8604c" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="580" y="60" width="280" height="360" rx="6" fill="#10131a"/>
+<polygon points="720,135.91 794.45,162.64 825,225 794.45,287.36 720,314.09 645.55,287.36 615,225 645.55,162.64" fill="#e8604c" fill-opacity="0.12" stroke="#e8604c" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="720" cy="135.91" r="10" fill="#e8604c"/><text x="720" y="139.91" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">1</text>
+<circle cx="794.45" cy="162.64" r="10" fill="#e8604c"/><text x="794.45" y="166.64" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">2</text>
+<circle cx="825" cy="225" r="10" fill="#e8604c"/><text x="825" y="229" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">3</text>
+<circle cx="794.45" cy="287.36" r="10" fill="#e8604c"/><text x="794.45" y="291.36" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">4</text>
+<circle cx="720" cy="314.09" r="10" fill="#e8604c"/><text x="720" y="318.09" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">5</text>
+<circle cx="645.55" cy="287.36" r="10" fill="#e8604c"/><text x="645.55" y="291.36" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">6</text>
+<circle cx="615" cy="225" r="10" fill="#e8604c"/><text x="615" y="229" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">7</text>
+<circle cx="645.55" cy="162.64" r="10" fill="#e8604c"/><text x="645.55" y="166.64" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">8</text>
+<text x="720" y="406" font-size="12" text-anchor="middle" fill="#aab3c5">8 checkpoints, either direction</text>
+<text x="20" y="446" font-size="12" fill="#8f9ab0">Traced from the city map, minimap and guard paths. Not calibrated or run in game yet.</text>
+</svg>

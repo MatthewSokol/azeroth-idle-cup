@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Org500 map</title>
+<rect width="880" height="460" rx="10" fill="#171b24"/>
+<text x="20" y="36" font-size="22" font-weight="600" fill="#f2f4f8">Org500</text>
+<text x="860" y="34" font-size="13" text-anchor="end" fill="#aab3c5">Orgrimmar  |  /aic map org-roof</text>
+<rect x="20" y="60" width="540" height="360" rx="6" fill="#10131a"/>
+<polygon points="182,168 225.2,157.2 279.2,168 327.8,171.6 371,214.8 376.4,247.2 344,276 354.8,312 344,348 333.2,391.2 290,405.6 252.2,398.4 236,355.2 225.2,319.2 236,276 214.4,247.2 171.2,225.6 160.4,196.8 165.8,175.2" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="411.5,96 441.2,103.2 462.8,128.4 473.6,157.2 462.8,186 441.2,207.6 411.5,214.8 381.8,207.6 360.2,186 349.4,157.2 360.2,128.4 381.8,103.2" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="435.8,70.8 462.8,81.6 462.8,110.4 435.8,121.2 408.8,110.4 408.8,81.6" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="79.4,247.2 101,240 138.8,254.4 182,261.6 214.4,286.8 236,312 246.8,340.8 241.4,384 203.6,384 182,348 187.4,319.2 165.8,290.4 128,283.2 128,312 101,312 90.2,276" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="284.6" y="322.8" font-size="11" text-anchor="middle" fill="#8f9ab0">Bank</text>
+<text x="338.6" y="286.8" font-size="11" text-anchor="middle" fill="#8f9ab0">Auction House</text>
+<text x="203.6" y="153.6" font-size="11" text-anchor="middle" fill="#8f9ab0">Grommash Hold</text>
+<text x="392.6" y="232.8" font-size="11" text-anchor="middle" fill="#8f9ab0">The Drag</text>
+<text x="414.2" y="157.2" font-size="11" text-anchor="middle" fill="#8f9ab0">Valley of Honor</text>
+<text x="149.6" y="330" font-size="11" text-anchor="middle" fill="#8f9ab0">Valley of Spirits</text>
+<text x="273.8" y="240" font-size="11" text-anchor="middle" fill="#8f9ab0">Cleft of Shadow</text>
+<text x="284.6" y="391.2" font-size="11" text-anchor="middle" fill="#8f9ab0">South Gate</text>
+<circle cx="286.76" cy="308.04" r="7" fill="#e8604c" fill-opacity="0.35" stroke="#e8604c" stroke-width="2.5"/>
+<rect x="580" y="60" width="280" height="360" rx="6" fill="#10131a"/>
+<polygon points="811.91,293.05 707.14,338.89 615,270.13 629.97,157.4 732.87,111.11 825,179.39" fill="#e8604c" fill-opacity="0.18" stroke="#e8604c" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="798.81,281.82 709.95,319.25 634.65,262.64 644.47,169.1 731,132.13 809.13,185.47" fill="#e8604c" fill-opacity="0.18" stroke="#e8604c" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="746.9,245.34 716.03,257.48 690.79,236.45 694.52,205.11 723.98,192.01 750.17,212.13" fill="#e8604c" fill-opacity="0.18" stroke="#e8604c" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="730.53,232.24 725.38,236.9 719.3,237.38 711.34,232.73 708.09,223.82 711.82,215.4 721.18,212.12 721.64,212.13 728.66,213.07 732.85,221.49" fill="#10131a" stroke="#e8604c" stroke-width="2" stroke-linejoin="round"/>
+<line x1="598" y1="378" x2="644.77" y2="378" stroke="#d8dde8" stroke-width="2"/><text x="598" y="372" font-size="11" fill="#d8dde8">10 yards</text>
+<text x="720" y="406" font-size="12" text-anchor="middle" fill="#aab3c5">Inner, Middle, Outer (to scale, north up)</text>
+<text x="20" y="446" font-size="12" fill="#8f9ab0">Rings calibrated in game on Classic Era. City outline is a hand-traced sketch.</text>
+</svg>

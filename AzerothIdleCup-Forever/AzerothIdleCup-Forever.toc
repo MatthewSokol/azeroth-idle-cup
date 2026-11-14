@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Azeroth Idle Cup (WoW Forever)
+## Notes: Automatically counts laps around city circuits, from the Orgrimmar bank roof to Fountain Derby. Per-character and account-wide stats by session/day/week/month/all time, with laps per hour.
+## Version: 1.0.0
+## Author: MatthewSokol
+## X-License: MIT
+## X-Curse-Project-ID: 1805522
+## OptionalDeps: !Mechanic
+## SavedVariables: RoofLapsDB
+## IconTexture: Interface\AddOns\AzerothIdleCup-Forever\Icon
+
+SpotMaps.lua
+AzerothIdleCup.lua

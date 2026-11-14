@@ -1,0 +1,8 @@
+{
+  "name": "azeroth-idle-cup-tools",
+  "private": true,
+  "description": "Dev checks for the addon: simulation tests in a Lua VM",
+  "dependencies": {
+    "fengari": "0.1.4"
+  }
+}

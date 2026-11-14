@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Sewer Dash map</title>
+<rect width="880" height="460" rx="10" fill="#171b24"/>
+<text x="20" y="36" font-size="22" font-weight="600" fill="#f2f4f8">Sewer Dash</text>
+<text x="860" y="34" font-size="13" text-anchor="end" fill="#aab3c5">Undercity  |  /aic map uc-sewer</text>
+<rect x="20" y="60" width="540" height="360" rx="6" fill="#10131a"/>
+<polygon points="376.4,96 435.8,111.84 479,155.4 495.2,214.8 479,274.2 435.8,317.76 376.4,333.6 317,317.76 273.8,274.2 257.6,214.8 273.8,155.4 317,111.84" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="344,70.8 408.8,70.8 408.8,103.2 344,103.2" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="195.5,150 219.8,160.8 222.5,182.4 195.5,193.2 171.2,182.4 171.2,160.8" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="84.8,168 95.6,178.8 106.4,214.8 128,222 149.6,214.8 160.4,193.2 182,182.4 209,178.8 230.6,150 268.4,150 290,139.2 268.4,135.6 225.2,135.6 198.2,157.2 171.2,164.4 149.6,186 138.8,204 117.2,204 111.8,175.2 90.2,164.4" fill="#2a3140" stroke="#4c5668" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="376.4" y="214.8" font-size="11" text-anchor="middle" fill="#8f9ab0">Trade Quarter</text>
+<text x="306.2" y="157.2" font-size="11" text-anchor="middle" fill="#8f9ab0">War Quarter</text>
+<text x="446.6" y="157.2" font-size="11" text-anchor="middle" fill="#8f9ab0">Magic Quarter</text>
+<text x="306.2" y="272.4" font-size="11" text-anchor="middle" fill="#8f9ab0">Apothecarium</text>
+<text x="446.6" y="272.4" font-size="11" text-anchor="middle" fill="#8f9ab0">Rogues' Quarter</text>
+<text x="155" y="146.4" font-size="11" text-anchor="middle" fill="#8f9ab0">The Sewers</text>
+<polygon points="192.8,158.28 206.3,162.6 211.7,172.68 206.3,182.76 192.8,187.08 179.3,182.76 173.9,172.68 179.3,162.6" fill="#e8604c" fill-opacity="0.25" stroke="#e8604c" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="580" y="60" width="280" height="360" rx="6" fill="#10131a"/>
+<polygon points="720,145 795,169 825,225 795,281 720,305 645,281 615,225 645,169" fill="#e8604c" fill-opacity="0.12" stroke="#e8604c" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="720" cy="145" r="10" fill="#e8604c"/><text x="720" y="149" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">1</text>
+<circle cx="795" cy="169" r="10" fill="#e8604c"/><text x="795" y="173" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">2</text>
+<circle cx="825" cy="225" r="10" fill="#e8604c"/><text x="825" y="229" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">3</text>
+<circle cx="795" cy="281" r="10" fill="#e8604c"/><text x="795" y="285" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">4</text>
+<circle cx="720" cy="305" r="10" fill="#e8604c"/><text x="720" y="309" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">5</text>
+<circle cx="645" cy="281" r="10" fill="#e8604c"/><text x="645" y="285" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">6</text>
+<circle cx="615" cy="225" r="10" fill="#e8604c"/><text x="615" y="229" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">7</text>
+<circle cx="645" cy="169" r="10" fill="#e8604c"/><text x="645" y="173" font-size="12" font-weight="700" text-anchor="middle" fill="#10131a">8</text>
+<text x="720" y="406" font-size="12" text-anchor="middle" fill="#aab3c5">8 checkpoints, either direction</text>
+<text x="20" y="446" font-size="12" fill="#8f9ab0">Traced from the city map, minimap and guard paths. Not calibrated or run in game yet.</text>
+</svg>
