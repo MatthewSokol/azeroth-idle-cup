@@ -12,6 +12,28 @@
 
 Waiting on a queue? Run the bank roof. Azeroth Idle Cup counts every lap for you, with no start button and no stop button. It works out which line you ran and keeps the numbers for each character and across your whole account. It stays silent until you ask for your stats.
 
+## Screenshots
+
+Running the Orgrimmar bank roof, with the HUD counting the lap:
+
+![Running Org500 with the HUD showing the lap in progress](docs/screenshots/1-running-org500.png)
+
+The stats window (`/aic`), per lap type, with the Map button:
+
+![The stats window for Org500](docs/screenshots/2-stats-window.png)
+
+The map window, with the route and where you are:
+
+![The map window showing Org500](docs/screenshots/3-map-window.png)
+
+`/aic course` with TomTom: pins on the course and an arrow to the next one:
+
+![The TomTom arrow pointing to the next Org500 pin](docs/screenshots/4-course-arrow.png)
+
+`/aic spot` lists the courses in your city, with a [Mark path] link for each:
+
+![The /aic spot list for Orgrimmar](docs/screenshots/5-spot-list.png)
+
 ## Features
 
 - **Fully automatic:** just start running. Laps are detected from your position, in either direction.

@@ -55,11 +55,12 @@ The script takes the version from the `.toc`. It dates every file in the zip 00:
 2. Fill in the project:
    - **Name:** Azeroth Idle Cup
    - **Summary:** Automatically counts laps around city circuits, from the Orgrimmar bank roof to Fountain Derby. This is the `## Notes:` line from the `.toc`.
-   - **Description:** Adapt the README. Keep the features, the lap spots, the slash commands, the known issues and the FAQ. Leave out the repository layout, and link to nothing in the GitHub repo, which is private.
+   - **Description:** Adapt the README. Keep the features, the lap spots, the slash commands, the known issues and the FAQ. Leave out the repository layout. The repo is public: https://github.com/MatthewSokol/azeroth-idle-cup.
    - **Category:** Pick whatever fits best in CurseForge's list. Achievements or Miscellaneous are likely candidates.
    - **Logo:** Upload a square image: the addon icon, or a screenshot of the stats window.
    - **License:** MIT, matching `LICENSE` and the `## X-License` line in the `.toc`.
-   - **Source:** Leave it empty while the repo is private.
+   - **Source:** https://github.com/MatthewSokol/azeroth-idle-cup, and **Issues** the same with `/issues`.
+   - **Screenshots:** the five in `docs/screenshots/` (no character names in them). Retake them when the windows change, with names hidden.
 3. Submit the project. CurseForge reviews new projects before they go public, which can take a few days. You can upload files while the review is pending.
 4. Copy the project ID from the project page and add it to the `.toc` as `## X-Curse-Project-ID: <id>`, under `## X-License`. Tools that update addons use it to match the installed folder to the project. Azeroth Idle Cup's is 1805522.
 
