@@ -18,7 +18,7 @@ const run = (cmd, args) => {
   catch (e) { return { ok: false, out: (e.stdout || "") + (e.stderr || "") }; }
 };
 const git = (...a) => { const r = run("git", a); return r.ok ? r.out.trim() : null; };
-const ps = (script, ...a) => run("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...a]);
+const ps = (script, ...a) => run(process.platform === "win32" ? "powershell" : "pwsh", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...a]);
 
 // --- Build
 const versions = {};
@@ -53,6 +53,16 @@ const after = git("status", "--porcelain", "--", ...gen);
 check("build", "generated maps up to date", built.ok && before === after,
   !built.ok ? built.out.trim().split("\n")[0] : before === after ? "rebuilding changed nothing" : "rebuilt: commit the changes to " + gen.join(", "));
 
+// Lua allows 200 locals in one function, the main chunk included; past it the game refuses to load the file.
+// Keep room for new code: put new functions on ns (docs/NOTES.md).
+{
+  let out = "", room = -1;
+  try { out = execFileSync(process.execPath, [path.join(root, "tools", "locals-headroom.js")], { encoding: "utf8" }); } catch (e) { out = String(e.stdout || e.message); }
+  const m = out.match(/^(\d+) more top-level locals fit \((\d+) of 200 used\)/m);
+  if (m) room = +m[1];
+  check("build", "top-level locals under 180", room >= 20, m ? `${m[2]} of 200 used` : out.trim().split("\n")[0]);
+}
+
 // --- Test
 if (!fs.existsSync(path.join(__dirname, "node_modules", "fengari"))) check("test", "simulation tests", false, "run (cd tools && npm install) first");
 else {
@@ -73,7 +83,8 @@ if (flags.includes("--install")) {
       const p = path.join(rel, e.name);
       if (e.isDirectory()) return walk(p);
       const a = fs.readFileSync(path.join(root, f, p)), b = fs.existsSync(path.join(dst, p)) && fs.readFileSync(path.join(dst, p));
-      const norm = (x) => x.toString("latin1").replace(/\r\n/g, "\n");
+      // install.ps1 adds one "## X-Dev-Build:" line to the installed .toc (it marks a dev build).
+      const norm = (x) => x.toString("latin1").replace(/^\ufeff|^\xef\xbb\xbf/, "").replace(/\r\n/g, "\n").replace(/^## X-Dev-Build:.*\n/m, "");
       if (!b || norm(a) !== norm(b)) diff.push(p);
     });
     walk("");

@@ -197,7 +197,30 @@ end
 -- Mechanic's Console show it; it isn't saved by us.
 local debugLog = {}
 local DEBUG_LOG_MAX = 100
-local function DebugLog(msg, category)
+-- Chat logging: off, basic or verbose. It limits logging only: features (lap messages, if /aic chat is on),
+-- warnings and replies to typed commands always print. Routine lines are "basic", debugging detail "verbose";
+-- everything still goes to the debug log and Mechanic. Off unless the player chose a level; a saved choice is never
+-- changed. IsDevBuild (install.ps1 stamps X-Dev-Build) is only for the one-time upgrade at load.
+ns.LOG_LEVELS = { off = 0, basic = 1, verbose = 2 }
+ns.IsDevBuild = function()
+  local get = (type(C_AddOns) == "table" and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+  if type(get) ~= "function" then return false end
+  local dev = get(ADDON, "X-Dev-Build")
+  if type(dev) == "string" and dev ~= "" then return true end
+  local v = get(ADDON, "Version")
+  return type(v) == "string" and (v == "dev" or v:find("@project%-version@") ~= nil or v:find("%-g%x+") ~= nil or v:find("dirty", 1, true) ~= nil)
+end
+ns.ChatLevel = function()
+  local saved = RoofLapsDB and RoofLapsDB.settings and RoofLapsDB.settings.chatLog
+  if ns.LOG_LEVELS[saved] then return saved end
+  return "off"
+end
+ns.Log = function(level, msg)
+  if ns.LOG_LEVELS[ns.ChatLevel()] >= (ns.LOG_LEVELS[level] or 2) then Print(msg) end
+end
+
+local function DebugLog(msg, category, chat)
+  if chat then ns.Log(chat, msg) end
   debugLog[#debugLog + 1] = date("%H:%M:%S") .. " " .. msg
   if #debugLog > DEBUG_LOG_MAX then table.remove(debugLog, 1) end
   local M = MechanicLib()
@@ -482,7 +505,7 @@ local function RecordLap(track, zone, mixed, detail)
   Journal("lap", { course = track.name, band = zone and (track.bands or 3) > 1 and BandName(track, zone) or nil,
     mixed = mixed and true or nil, estimated = track.estimated and true or nil })
   DebugLog(string.format("Lap on %s%s%s", track.name, zone and (" - " .. BandName(track, zone)) or "",
-    mixed and " (mixed)" or ""), "TRIGGER")
+    mixed and " (mixed)" or ""), "TRIGGER", "verbose")
   local today = Bucket(char, DayKey())
   local function add(t)
     t.laps = (t.laps or 0) + 1
@@ -740,7 +763,7 @@ local function Tick()
         end
         if started and not ts.started then
           char.lastCourse, char.lastCourseAt = track.name, time()
-          DebugLog("Started " .. track.name, "TRIGGER")
+          DebugLog("Started " .. track.name, "TRIGGER", "basic")
         end
         ts.started = started
       end
@@ -853,7 +876,7 @@ end
 
 -- The character menu: this character and all characters, then each server (Classic Era) or ruleset (WoW Forever),
 -- split by faction when it has more than one. Every level starts with an "All ... Characters" choice.
-local function ScopeMenu()
+function ns.ScopeMenu()
   local keys = {}
   for k in pairs(db.chars) do keys[#keys + 1] = k end
   table.sort(keys, function(a, b) return CharLabel(a):lower() < CharLabel(b):lower() end)
@@ -969,7 +992,7 @@ local selectedSpot -- a track name, or nil for all spots
 
 -- The spot menu: "All spots", then every track that exists or has recorded laps, grouped by city.
 -- Tracks that aren't built-in spots, like ones you made yourself, go under "Other".
-local function SpotMenu()
+function ns.SpotMenu()
   local names = {}
   for _, t in ipairs(db.tracks) do
     if not t.estimated or FactionOK(t) then names[t.name] = true end
@@ -1002,20 +1025,20 @@ local function SpotMenu()
 end
 
 -- Menus use the game's dropdown menus. Without them (an older client), clicking cycles through the choices.
-local function FlattenMenu(nodes, out)
+function ns.FlattenMenu(nodes, out)
   out = out or {}
   for _, n in ipairs(nodes) do
-    if n.children then FlattenMenu(n.children, out) elseif not n.divider then out[#out + 1] = n end
+    if n.children then ns.FlattenMenu(n.children, out) elseif not n.divider then out[#out + 1] = n end
   end
   return out
 end
 
-local function AddMenuNodes(parent, nodes, isSelected, onSelect)
+function ns.AddMenuNodes(parent, nodes, isSelected, onSelect)
   for _, n in ipairs(nodes) do
     if n.divider then
       parent:CreateDivider()
     elseif n.children then
-      AddMenuNodes(parent:CreateButton(n.label), n.children, isSelected, onSelect)
+      ns.AddMenuNodes(parent:CreateButton(n.label), n.children, isSelected, onSelect)
     else
       parent:CreateRadio(n.label, isSelected, function(data)
         onSelect(data)
@@ -1027,10 +1050,10 @@ end
 
 local function OpenMenu(owner, nodes, isSelected, onSelect, backwards)
   if MenuUtil and MenuUtil.CreateContextMenu then
-    MenuUtil.CreateContextMenu(owner, function(_, root) AddMenuNodes(root, nodes, isSelected, onSelect) end)
+    MenuUtil.CreateContextMenu(owner, function(_, root) ns.AddMenuNodes(root, nodes, isSelected, onSelect) end)
     return
   end
-  local flat = FlattenMenu(nodes)
+  local flat = ns.FlattenMenu(nodes)
   local cur = 0
   for i, n in ipairs(flat) do if isSelected(n) then cur = i end end
   local nxt = cur + (backwards and -1 or 1)
@@ -1057,8 +1080,17 @@ local COLS = {
   { title = "Laps/hr (zone)", x = 498, w = 108, just = "RIGHT" },
 }
 
+-- Shows or hides the HUD: /aic hud, and the HUD button in the stats window.
+ns.ToggleHUD = function()
+  db.settings.hud = not db.settings.hud
+  Print("HUD " .. (db.settings.hud and "on" or "off") .. " (shift-drag to move, right-click to open stats)")
+  UpdateHUD()
+  RefreshUI()
+end
+
 RefreshUI = function()
   if not ui or not ui:IsShown() or not db then return end
+  ui.hudBtn:SetText(db.settings.hud and "Hide HUD" or "Show HUD")
 
   if scope.kind == "char" and not db.chars[scope.key] then scope = { kind = "me" } end
   local chars = CharsInScope(scope)
@@ -1154,8 +1186,8 @@ local function CreateWindow(name, width, height, titleText)
   return f
 end
 
-local function CreateUI()
-  local f = CreateWindow("AzerothIdleCupFrame", 630, 250, "Azeroth Idle Cup")
+function ns.CreateUI()
+  local f = CreateWindow("AzerothIdleCupFrame", 630, 280, "Azeroth Idle Cup")
   f:SetPoint("CENTER")
   f:SetMovable(true)
   f:EnableMouse(true)
@@ -1174,7 +1206,7 @@ local function CreateUI()
   btn:SetPoint("TOPLEFT", f, "TOPLEFT", left, -32)
   btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   btn:SetScript("OnClick", function(self, mouse)
-    OpenMenu(self, ScopeMenu(),
+    OpenMenu(self, ns.ScopeMenu(),
       function(n) return ScopeKey(n.scope) == ScopeKey(scope) end,
       function(n) scope = n.scope; RefreshUI() end,
       mouse == "RightButton")
@@ -1186,7 +1218,7 @@ local function CreateUI()
   sbtn:SetPoint("TOPLEFT", f, "TOPLEFT", 322, -32)
   sbtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   sbtn:SetScript("OnClick", function(self, mouse)
-    OpenMenu(self, SpotMenu(),
+    OpenMenu(self, ns.SpotMenu(),
       function(n) return (n.spot or nil) == selectedSpot end,
       function(n) selectedSpot = n.spot or nil; RefreshUI() end,
       mouse == "RightButton")
@@ -1216,25 +1248,35 @@ local function CreateUI()
   end
 
   local note = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  note:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 14, 12)
-  note:SetWidth(540)
+  note:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 14, 42)
+  note:SetWidth(602)
   note:SetJustifyH("LEFT")
   note:SetText("Pick a spot to see its lap types; a mixed lap counts as its tightest band, and Mixed shows how many laps were mixed. Session = since login. 7 and 30 days are rolling. Laps/hr (zone) only counts time on a map with a track.")
 
-  -- Bottom right, beside the note. In the title bar (where it was), the WoW Forever portrait frame's border hid it.
-  local mapBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-  mapBtn:SetSize(60, 22)
-  mapBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 12)
-  mapBtn:SetText("Map")
-  mapBtn:SetScript("OnClick", function() OpenMap(selectedSpot) end)
-  f.mapBtn = mapBtn
+  -- A row of buttons along the bottom, right to left. In the title bar (where Map was), the WoW Forever portrait
+  -- frame's border hid it. Each is the window's way to do something that also has a slash command.
+  local lastBtn
+  local function barButton(text, width, onClick)
+    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    b:SetSize(width, 22)
+    if lastBtn then b:SetPoint("BOTTOMRIGHT", lastBtn, "BOTTOMLEFT", -6, 0) else b:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 12) end
+    b:SetText(text)
+    b:SetScript("OnClick", onClick)
+    lastBtn = b
+    return b
+  end
+  f.mapBtn = barButton("Map", 60, function() OpenMap(selectedSpot) end)
+  f.hudBtn = barButton("Show HUD", 84, function() ns.ToggleHUD() end)
+  f.spotsBtn = barButton("Spots", 60, function() ns.SpotCommand("") end)
+  f.compareBtn = barButton("Compare", 76, function() ns.compare.command("") end)
+  f.selftestBtn = barButton("Self-test", 76, function() ns.SelfTestCommand() end)
 
   f:SetScript("OnShow", RefreshUI)
   ui = f
 end
 
 local function ToggleUI()
-  if not ui then CreateUI() end
+  if not ui then ns.CreateUI() end
   if ui:IsShown() then ui:Hide() else ui:Show() end
 end
 
@@ -1244,7 +1286,7 @@ end
 
 local hud
 
-local function CreateHUD()
+function ns.CreateHUD()
   local f = CreateFrame("Frame", "AzerothIdleCupHUD", UIParent, "BackdropTemplate")
   f:SetSize(210, 58)
   f:SetPoint("TOP", UIParent, "TOP", 0, -120)
@@ -1276,7 +1318,7 @@ UpdateHUD = function()
     if hud then hud:Hide() end
     return
   end
-  if not hud then CreateHUD() end
+  if not hud then ns.CreateHUD() end
 
   local today = Bucket(char, DayKey())
   local progress = ""
@@ -1368,12 +1410,12 @@ StaticPopupDialogs["AZEROTHIDLECUP_EXPORT"] = {
   EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
 }
 
-local function ShowExport(text)
+function ns.ShowExport(text)
   local ok = pcall(StaticPopup_Show, "AZEROTHIDLECUP_EXPORT", nil, nil, text)
   if not ok then print(text) end
 end
 
-local function ExportText(track)
+function ns.ExportText(track)
   if track.kind == "rings" then
     local parts = {}
     for _, k in ipairs(BoundKeys(track)) do
@@ -1408,13 +1450,13 @@ end
 -- Calibration: ring tracks
 ---------------------------------------------------------------------------
 
-local function AvgR(samples)
+function ns.AvgR(samples)
   local sum = 0
   for _, s in ipairs(samples) do sum = sum + s.r end
   return sum / #samples
 end
 
-local function RingRadiusNow(p, x, y)
+function ns.RingRadiusNow(p, x, y)
   if not p.center then return 0 end
   return Dist(x, y, p.center[1], p.center[2])
 end
@@ -1438,7 +1480,7 @@ local function FitCenter(pts)
   return { mx + cu, my + cv }
 end
 
-local function FinishRing(p)
+function ns.FinishRing(p)
   if not p.center then
     if #p.raw.stone < 3 then
       Print("Set the center (stand in the middle: /aic ring center), or if you can't reach it, mark at least 3 'stone' points around it.")
@@ -1488,12 +1530,12 @@ local function FinishRing(p)
   db.tracks[#db.tracks + 1] = track
   trackState[p.name] = nil
   local radii = {}
-  for _, k in ipairs(keys) do radii[#radii + 1] = string.format("%s %.1f", k, AvgR(bounds[k])) end
+  for _, k in ipairs(keys) do radii[#radii + 1] = string.format("%s %.1f", k, ns.AvgR(bounds[k])) end
   Print(string.format("Ring track '%s' saved. Average radii: %s yd. Run a lap!", p.name, table.concat(radii, ", ")))
   pendingRing = nil
 end
 
-local function RingCommand(args)
+function ns.RingCommand(args)
   local sub, rest = args:match("^(%S*)%s*(.-)%s*$")
   sub = sub:lower()
 
@@ -1530,7 +1572,7 @@ local function RingCommand(args)
     p.raw[k][#p.raw[k] + 1] = { x, y }
     p.order[#p.order + 1] = k
     if p.center then
-      Print(string.format("Marked '%s' (%d so far) at %.1f yd from the center.", k, #p.raw[k], RingRadiusNow(p, x, y)))
+      Print(string.format("Marked '%s' (%d so far) at %.1f yd from the center.", k, #p.raw[k], ns.RingRadiusNow(p, x, y)))
     else
       Print(string.format("Marked '%s' (%d so far). No center set: /aic ring done will use the middle of the 'stone' marks.", k, #p.raw[k]))
     end
@@ -1552,7 +1594,7 @@ local function RingCommand(args)
 
   elseif sub == "done" then
     if not pendingRing then Print("Nothing being calibrated.") return end
-    FinishRing(pendingRing)
+    ns.FinishRing(pendingRing)
 
   elseif sub == "cancel" then
     pendingRing = nil
@@ -1569,7 +1611,7 @@ end
 -- Calibration: polygon tracks
 ---------------------------------------------------------------------------
 
-local function TrackCommand(args)
+function ns.TrackCommand(args)
   local sub, rest = args:match("^(%S*)%s*(.-)%s*$")
   sub = sub:lower()
 
@@ -1643,13 +1685,14 @@ local function TrackCommand(args)
       if t.kind == "rings" then
         local radii = {}
         for _, k in ipairs(BoundKeys(t)) do
-          radii[#radii + 1] = string.format("%s %.1f", k, AvgR(t.bounds[k]))
+          radii[#radii + 1] = string.format("%s %.1f", k, ns.AvgR(t.bounds[k]))
         end
-        Print(string.format("%s - %s - map %d - rings (%d band%s): %s yd (avg radii)",
-          label, t.faction, t.mapID, t.bands or 3, (t.bands or 3) == 1 and "" or "s", table.concat(radii, " / ")))
+        Print(string.format("%s - %s - map %d - rings (%d band%s): %s yd (avg radii) %s %s",
+          label, t.faction, t.mapID, t.bands or 3, (t.bands or 3) == 1 and "" or "s", table.concat(radii, " / "),
+          ns.TrackLink("export", "Export", t.name), ns.TrackLink("delete", "Delete", t.name)))
       else
-        Print(string.format("%s - %s - map %d - %d checkpoints - radius %s yd",
-          label, t.faction, t.mapID, #t.points, tostring(t.radius)))
+        Print(string.format("%s - %s - map %d - %d checkpoints - radius %s yd %s %s",
+          label, t.faction, t.mapID, #t.points, tostring(t.radius), ns.TrackLink("export", "Export", t.name), ns.TrackLink("delete", "Delete", t.name)))
       end
     end
 
@@ -1674,7 +1717,7 @@ local function TrackCommand(args)
       Print("Usage: /aic track export <name>  (opens a copyable preset line)")
       return
     end
-    ShowExport(ExportText(track))
+    ns.ShowExport(ns.ExportText(track))
 
   elseif sub == "delete" then
     local _, idx = FindTrack(rest)
@@ -1693,7 +1736,7 @@ local function TrackCommand(args)
   end
 end
 
-local function DebugCommand()
+function ns.DebugCommand()
   local map, wx, wy, mx, my = GetPositions()
   if not map then
     Print("No position available here.")
@@ -1753,7 +1796,7 @@ local function SpotStatus(spot)
   return "needs calibration"
 end
 
-local function SpotSteps(spot)
+function ns.SpotSteps(spot)
   local nb = spot.bands or 3
   local n1, n2, n3 = BandName(spot, 1), BandName(spot, 2), BandName(spot, 3)
   Print("1) Stand in the center and type /aic ring center. Can't reach it (water, a statue)? Skip this step: the middle of your stone marks is used.")
@@ -1836,8 +1879,27 @@ local LINK_PREFIX = "addon:AzerothIdleCup:mark:"
 local function MarkLink(spot)
   return "|H" .. LINK_PREFIX .. spot.id .. "|h|cff33ccff[Mark path]|r|h"
 end
+-- [Clear] after a pinning message removes the pins, like /aic test clear and the map window's Clear pins button.
+ns.CLEAR_LINK = "addon:AzerothIdleCup:clear"
+ns.ClearLink = function() return "|H" .. ns.CLEAR_LINK .. "|h|cff33ccff[Clear]|r|h" end
+-- [Calibrate] beside [Mark path] in /aic spot starts calibrating that spot, like /aic spot <id>.
+ns.CALIB_PREFIX = "addon:AzerothIdleCup:calibrate:"
+ns.CalibrateLink = function(spot) return "|H" .. ns.CALIB_PREFIX .. spot.id .. "|h|cff33ccff[Calibrate]|r|h" end
+-- Track links: [Your tracks] lists them (like /aic track list); after each track, [Export] and [Delete] (like
+-- /aic track export|delete <name>). [Delete] asks first, with a [Yes, delete] link.
+ns.TRACK_PREFIX = "addon:AzerothIdleCup:track:"
+ns.TrackLink = function(verb, label, name) return "|H" .. ns.TRACK_PREFIX .. verb .. ":" .. (name or "") .. "|h|cff33ccff[" .. label .. "]|r|h" end
+ns.OnTrackLink = function(rest)
+  local verb, name = rest:match("^(%w+):(.*)$")
+  if verb == "list" then ns.TrackCommand("list")
+  elseif verb == "export" then ns.TrackCommand("export " .. name)
+  elseif verb == "delete" then
+    if FindTrack(name) then Print(string.format("Delete the track '%s'? %s", name, ns.TrackLink("confirm", "Yes, delete", name)))
+    else Print("No track by that name.") end
+  elseif verb == "confirm" then ns.TrackCommand("delete " .. name) end
+end
 
-local function ListSpots(city)
+function ns.ListSpots(city)
   local lastCity
   for _, sp in ipairs(SPOTS) do
     if SpotAvailable(sp) and (not city or sp.city == city) then
@@ -1849,12 +1911,12 @@ local function ListSpots(city)
       local status = SpotStatus(sp)
       Print(string.format("  %s - %s%s (%s)%s", sp.id, sp.name, other,
         sp.kind == "rings" and "ring" or (sp.kind == "outback" and "out and back") or "checkpoints", status and (" - " .. status) or ""))
-      if sp.desc then Print("    |cffaaaaaa" .. sp.desc .. "|r " .. MarkLink(sp)) end
+      if sp.desc then Print("    |cffaaaaaa" .. sp.desc .. "|r " .. MarkLink(sp) .. " " .. ns.CalibrateLink(sp)) end
     end
   end
 end
 
-local function SpotCommand(args)
+function ns.SpotCommand(args)
   local arg = (args or ""):lower():match("^%s*(.-)%s*$")
 
   if arg == "" or arg == "list" then
@@ -1863,13 +1925,13 @@ local function SpotCommand(args)
       Print("You're not in a city with lap spots. Type /aic spot <city>, like /aic spot stormwind, or /aic spot all.")
       return
     end
-    ListSpots(city)
-    Print("Calibrate one with /aic spot <id>. /aic spot <city> lists another city, and /aic spot all lists every city.")
+    ns.ListSpots(city)
+    Print("Calibrate one with /aic spot <id>. /aic spot <city> lists another city, and /aic spot all lists every city. " .. ns.TrackLink("list", "Your tracks"))
     return
   end
   if arg == "all" then
-    ListSpots()
-    Print("Calibrate one with /aic spot <id>.")
+    ns.ListSpots()
+    Print("Calibrate one with /aic spot <id>. " .. ns.TrackLink("list", "Your tracks"))
     return
   end
 
@@ -1880,8 +1942,8 @@ local function SpotCommand(args)
   if not spot then
     local city = MatchCity(arg)
     if city then
-      ListSpots(city)
-      Print("Calibrate one with /aic spot <id>.")
+      ns.ListSpots(city)
+      Print("Calibrate one with /aic spot <id>. " .. ns.TrackLink("list", "Your tracks"))
     else
       Print("No spot or city called '" .. arg .. "'. Type /aic spot all to see every spot.")
     end
@@ -1903,7 +1965,7 @@ local function SpotCommand(args)
     pendingRing = { name = spot.name, faction = spot.faction, bands = nb, bandNames = spot.bandNames, raw = raw, order = {} }
     pending = nil
     Print(string.format("Calibrating '%s' (%s). %s", spot.name, spot.city, spot.hint))
-    SpotSteps(spot)
+    ns.SpotSteps(spot)
   else
     pending = { name = spot.name, faction = spot.faction, radius = spot.radius or DEFAULT_RADIUS, points = {} }
     if spot.kind == "outback" then pending.outback, pending.side = true, 15 end
@@ -1912,6 +1974,7 @@ local function SpotCommand(args)
     Print("Stand on each point in running order and type /aic track add (at least 3), then /aic track done. Test a lap, then /aic track export " .. spot.name)
   end
 end
+
 
 ---------------------------------------------------------------------------
 -- Spot maps
@@ -2079,7 +2142,7 @@ local function RingPoly(samples, sign)
       pts[i] = { sign * s.r * math.cos(s.ang), sign * s.r * math.sin(s.ang) }
     end
   else
-    local r = AvgR(samples)
+    local r = ns.AvgR(samples)
     for i = 1, 32 do
       local a = TWO_PI * i / 32
       pts[i] = { r * math.cos(a), r * math.sin(a) }
@@ -2275,7 +2338,7 @@ local function UpdateMapPlayer(win)
   end
 end
 
-local function CreateMapPanel(parent, w, h, x)
+function ns.CreateMapPanel(parent, w, h, x)
   local p = CreateFrame("Frame", nil, parent)
   p:SetSize(w, h)
   p:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -62)
@@ -2290,7 +2353,7 @@ local function CreateMapPanel(parent, w, h, x)
   return p, dot
 end
 
-local function CreateMapWindow()
+function ns.CreateMapWindow()
   local f = CreateWindow("AzerothIdleCupMapFrame", 750, 480, "Azeroth Idle Cup maps")
   f:SetPoint("CENTER")
   f:SetMovable(true)
@@ -2313,17 +2376,28 @@ local function CreateMapWindow()
   prev:SetPoint("TOPLEFT", f, "TOPLEFT", f.hasPortrait and PORTRAIT_INSET or 14, -32)
   prev:SetText("Previous")
   prev:SetScript("OnClick", function() step(-1) end)
+  -- Pins the course you most recently started, with the TomTom arrow: the same as /aic course.
+  f.courseBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  f.courseBtn:SetSize(84, 24)
+  f.courseBtn:SetPoint("TOPLEFT", prev, "TOPRIGHT", 6, 0)
+  f.courseBtn:SetText("Pin course")
+  f.courseBtn:SetScript("OnClick", function() ns.CourseCommand("") end)
   local nxt = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   nxt:SetSize(70, 24)
   nxt:SetPoint("TOPRIGHT", f, "TOPRIGHT", -14, -32)
   nxt:SetText("Next")
   nxt:SetScript("OnClick", function() step(1) end)
+  f.clearBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  f.clearBtn:SetSize(84, 24)
+  f.clearBtn:SetPoint("TOPRIGHT", nxt, "TOPLEFT", -6, 0)
+  f.clearBtn:SetText("Clear pins")
+  f.clearBtn:SetScript("OnClick", function() ns.ClearPinsCommand() end)
 
   f.name = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   f.name:SetPoint("TOP", f, "TOP", 0, -38)
 
-  f.city, f.cityDot = CreateMapPanel(f, CITY_W, CITY_H, 14)
-  f.detail, f.detailDot = CreateMapPanel(f, DETAIL_W, DETAIL_H, 506)
+  f.city, f.cityDot = ns.CreateMapPanel(f, CITY_W, CITY_H, 14)
+  f.detail, f.detailDot = ns.CreateMapPanel(f, DETAIL_W, DETAIL_H, 506)
   f.cityCanvas = NewCanvas(f.city)
   f.detailCanvas = NewCanvas(f.detail)
   f.tiles = {}
@@ -2359,7 +2433,7 @@ local function SizeIfInTrack(track, map, wx, wy, mx, my)
     local keys = BoundKeys(track)
     local outer = track.bounds[keys[#keys]]
     local ang, dist, dx, dy = Polar(track, x, y)
-    if Inside(outer, dx, dy, ang, dist) then return AvgR(outer) end
+    if Inside(outer, dx, dy, ang, dist) then return ns.AvgR(outer) end
     return
   end
   if track.outback then
@@ -2433,7 +2507,7 @@ end
 -- Opens the map at a spot, given by id or name. Without one it opens the spot you're standing in, or
 -- else the last one you had open, or else one in your current city.
 OpenMap = function(which)
-  if not mapWin then CreateMapWindow() end
+  if not mapWin then ns.CreateMapWindow() end
   local list = MapSpots()
   if which then
     which = which:lower()
@@ -2459,7 +2533,7 @@ OpenMap = function(which)
   if mapWin.Raise then mapWin:Raise() end
 end
 
-local function MapCommand(args)
+function ns.MapCommand(args)
   local arg = (args or ""):lower():match("^%s*(.-)%s*$")
   if arg == "" then
     if mapWin and mapWin:IsShown() then mapWin:Hide() else OpenMap() end
@@ -2631,6 +2705,9 @@ local function ClearCoursePins()
   UpdatePinLayer()
   return true
 end
+ns.ClearPinsCommand = function()
+  if ClearCoursePins() then Print("Course pins cleared.") else Print("No course is pinned.") end
+end
 
 -- Pins a course. Returns a description of where the pins went, or nil and the reason they couldn't be placed.
 local function PinCourse(spot)
@@ -2654,18 +2731,18 @@ local function PinCourse(spot)
   return nil, "This client's world map can't show pins."
 end
 
-local function PinOrder(pins)
+function ns.PinOrder(pins)
   if pins[1][3] == "A" then return "A and B, the ends of the out and back" end
   return pins[1][3] == "middle" and "the middle, then 1 to " .. (#pins - 1) .. " around the ring" or "1 to " .. #pins .. " in lap order"
 end
 
-local function FindCourse(arg)
+function ns.FindCourse(arg)
   for _, sp in ipairs(MapSpots()) do
     if sp.id == arg or sp.name:lower() == arg then return sp end
   end
 end
 
-local function TestCommand(args)
+function ns.TestCommand(args)
   local arg = (args or ""):lower():match("^%s*(.-)%s*$")
   if arg == "" then
     if testPins then
@@ -2680,14 +2757,14 @@ local function TestCommand(args)
     return
   end
 
-  local spot = FindCourse(arg)
+  local spot = ns.FindCourse(arg)
   if not spot then
     Print("No course '" .. arg .. "' on this client. Type /aic spot all to see the ids.")
     return
   end
   local where, err = PinCourse(spot)
   if not where then Print(err) return end
-  Print(string.format("Pinned %s on %s: %s. /aic test clear removes them.", spot.name, where, PinOrder(testPins.pins)))
+  Print(string.format("Pinned %s on %s: %s. /aic test clear removes them. %s", spot.name, where, ns.PinOrder(testPins.pins), ns.ClearLink()))
   if spot.desc then Print(spot.desc) end
   Print(LapRule(spot))
 end
@@ -2695,10 +2772,17 @@ end
 -- Clicking a [Mark path] link in chat pins that course.
 if type(EventRegistry) == "table" and EventRegistry.RegisterCallback then
   EventRegistry:RegisterCallback("SetItemRef", function(_, link)
+    if link == ns.CLEAR_LINK then ns.ClearPinsCommand() return end
+    if type(link) == "string" and link:sub(1, #ns.TRACK_PREFIX) == ns.TRACK_PREFIX then ns.OnTrackLink(link:sub(#ns.TRACK_PREFIX + 1)) return end
+    if type(link) == "string" and link:sub(1, #ns.CALIB_PREFIX) == ns.CALIB_PREFIX then
+      local cid = link:sub(#ns.CALIB_PREFIX + 1)
+      if cid ~= "" then ns.SpotCommand(cid) end
+      return
+    end
     local id = type(link) == "string" and link:sub(1, #LINK_PREFIX) == LINK_PREFIX and link:sub(#LINK_PREFIX + 1)
     if id and id ~= "" then
       Journal("marklink", { spot = id })
-      TestCommand(id)
+      ns.TestCommand(id)
     end
   end)
 end
@@ -2810,7 +2894,7 @@ UpdateCourseNav = function(map, wx, wy, mx, my)
   PointArrow(step(best, nav.dir or 1))
 end
 
-local function CourseCommand(args)
+function ns.CourseCommand(args)
   local arg = (args or ""):lower():match("^%s*(.-)%s*$")
   if arg == "clear" or arg == "off" then
     if ClearCoursePins() then Print("Course pins cleared.") else Print("No course is pinned.") end
@@ -2849,7 +2933,7 @@ local function CourseCommand(args)
   else
     arrow = " Install TomTom to get an arrow as well."
   end
-  Print(string.format("Pinned %s, %s, on %s: %s.%s /aic course clear removes them.", spot.name, how, where, PinOrder(testPins.pins), arrow))
+  Print(string.format("Pinned %s, %s, on %s: %s.%s /aic course clear removes them. %s", spot.name, how, where, ns.PinOrder(testPins.pins), arrow, ns.ClearLink()))
   if spot.desc then Print(spot.desc) end
   Print(LapRule(spot))
 end
@@ -2983,7 +3067,7 @@ local function BuildEstimates()
   end
 end
 
-local function EstimateCommand(args)
+function ns.EstimateCommand(args)
   local arg = (args or ""):lower():match("^%s*(.-)%s*$")
   if arg == "on" then
     db.settings.estimates = true
@@ -3017,7 +3101,7 @@ local function Detail(list, label, value, status)
   list[#list + 1] = { label = label, value = tostring(value), status = status }
 end
 
-local function Summarize(details, okText)
+function ns.Summarize(details, okText)
   local fails, warns = 0, 0
   for _, d in ipairs(details) do
     if d.status == "fail" then fails = fails + 1 elseif d.status == "warn" then warns = warns + 1 end
@@ -3030,7 +3114,7 @@ end
 
 -- A simulated lap of a course, in its own space: a circle in the tightest lap zone of a ring, or every
 -- checkpoint in order on a loop. Returns how many laps it counted and the zone of the first one.
-local function SimulatedLap(track)
+function ns.SimulatedLap(track)
   local laps, zoneSeen = 0, nil
   local ts = NewTrackState()
   lapSink = function(_, zone) laps = laps + 1; zoneSeen = zoneSeen or zone end
@@ -3091,14 +3175,14 @@ local SELF_TESTS = {
       else
         Detail(d, "Interface", "Up to date for this client", "pass")
       end
-      return Summarize(d, "Running on " .. tostring(version))
+      return ns.Summarize(d, "Running on " .. tostring(version))
     end },
 
   { id = "saved", name = "Saved data and this character", category = "Setup", run = function()
       local d = {}
       if type(RoofLapsDB) ~= "table" or not db then
         Detail(d, "RoofLapsDB", "missing", "fail")
-        return Summarize(d, "")
+        return ns.Summarize(d, "")
       end
       local n = 0
       for _ in pairs(db.chars) do n = n + 1 end
@@ -3112,7 +3196,7 @@ local SELF_TESTS = {
           (charKey or ""):find(" ") and "pass" or "warn")
         if plain then Detail(d, "Old first-name-only entry", "still there; it merges in at this character's next login", "warn") end
       end
-      return Summarize(d, "This character's laps are saved")
+      return ns.Summarize(d, "This character's laps are saved")
     end },
 
   { id = "settings", name = "Settings ready for testing", category = "Setup", run = function()
@@ -3122,7 +3206,7 @@ local SELF_TESTS = {
       Detail(d, "Lap messages", db.settings.chat and "on" or "off (/aic chat)", db.settings.chat and "pass" or "warn")
       Detail(d, "HUD", db.settings.hud and "on" or "off (/aic hud)", "pass")
       Detail(d, "Lap zone share", string.format("%d%%", db.settings.minzone or DEFAULT_MINZONE), "pass")
-      return Summarize(d, "Settings look right")
+      return ns.Summarize(d, "Settings look right")
     end },
 
   { id = "optional", name = "Optional addons and game features", category = "Setup", run = function()
@@ -3142,7 +3226,7 @@ local SELF_TESTS = {
         Detail(d, "Window portrait", PortraitFrameMixin and "yes" or "no: plain windows", PortraitFrameMixin and "pass" or "warn")
       end
       Detail(d, "Mechanic", MechanicLib() and "connected" or "not installed (fine for players)", "pass")
-      return Summarize(d, "Everything the addon can use is here")
+      return ns.Summarize(d, "Everything the addon can use is here")
     end },
 
   { id = "maps", name = "City maps convert to world positions", category = "Maps", run = function()
@@ -3161,7 +3245,7 @@ local SELF_TESTS = {
           Detail(d, city, "map " .. tostring(id) .. " has no world position: its courses can't count", "fail")
         end
       end
-      return Summarize(d, #cities .. " city maps work")
+      return ns.Summarize(d, #cities .. " city maps work")
     end },
 
   { id = "position", name = "Your position is available here", category = "Maps", run = function()
@@ -3169,13 +3253,13 @@ local SELF_TESTS = {
       local map, wx, wy, mx, my = GetPositions()
       if not map then
         Detail(d, "Map", "none (in an instance, or loading)", "warn")
-        return Summarize(d, "")
+        return ns.Summarize(d, "")
       end
       local info = C_Map.GetMapInfo and C_Map.GetMapInfo(map)
       Detail(d, "Map", string.format("%d %s", map, info and info.name or ""), "pass")
       Detail(d, "World position", wx and string.format("%.1f, %.1f", wx, wy) or "unavailable", wx and "pass" or "warn")
       Detail(d, "Map position", mx and string.format("%.1f, %.1f", mx, my) or "unavailable", mx and "pass" or "warn")
-      return Summarize(d, "Position available on map " .. map)
+      return ns.Summarize(d, "Position available on map " .. map)
     end },
 
   { id = "courses", name = "Every course has a route, description and track", category = "Courses", run = function()
@@ -3195,7 +3279,7 @@ local SELF_TESTS = {
           Detail(d, spot.name, problem or how, problem and "fail" or (track and "pass" or "warn"))
         end
       end
-      return Summarize(d, n .. " courses ready")
+      return ns.Summarize(d, n .. " courses ready")
     end },
 
   { id = "laps", name = "Every course counts a simulated lap", category = "Courses", run = function()
@@ -3204,7 +3288,7 @@ local SELF_TESTS = {
       for _, track in ipairs(db.tracks) do
         if MapWorldEdges(track.mapID) or track.space == "map" then
           n = n + 1
-          local laps, zone, err = SimulatedLap(track)
+          local laps, zone, err = ns.SimulatedLap(track)
           if err then
             Detail(d, track.name, "error: " .. tostring(err), "fail")
           elseif laps >= 1 then
@@ -3215,13 +3299,13 @@ local SELF_TESTS = {
         end
       end
       if n == 0 then Detail(d, "Courses", "none to test (estimates off and nothing measured?)", "warn") end
-      return Summarize(d, n .. " courses each counted a lap (nothing was recorded)")
+      return ns.Summarize(d, n .. " courses each counted a lap (nothing was recorded)")
     end },
 }
 
 local SELF_TEST_CATEGORIES = { "Setup", "Maps", "Courses" }
 
-local function RunSelfTest(id)
+function ns.RunSelfTest(id)
   for _, t in ipairs(SELF_TESTS) do
     if t.id == id then
       local start = debugprofilestop and debugprofilestop()
@@ -3236,10 +3320,10 @@ local function RunSelfTest(id)
 end
 
 -- Runs every check and saves the results. Returns passed, total, and the number of warnings.
-local function RunAllSelfTests(via)
+function ns.RunAllSelfTests(via)
   local passed, warns = 0, 0
   for _, t in ipairs(SELF_TESTS) do
-    local r = RunSelfTest(t.id)
+    local r = ns.RunSelfTest(t.id)
     if r.passed then passed = passed + 1 end
     for _, dl in ipairs(r.details or {}) do if dl.status == "warn" then warns = warns + 1 end end
   end
@@ -3260,8 +3344,8 @@ local function RunAllSelfTests(via)
   return passed, #SELF_TESTS, warns
 end
 
-local function SelfTestCommand()
-  local passed, total, warns = RunAllSelfTests("command")
+function ns.SelfTestCommand()
+  local passed, total, warns = ns.RunAllSelfTests("command")
   for _, t in ipairs(SELF_TESTS) do
     local r = selfResults[t.id]
     local mark = not r.passed and "|cffff4444FAIL|r" or "|cff44ff44ok|r"
@@ -3293,11 +3377,11 @@ local function RegisterWithMechanic()
       end,
       getCategories = function() return SELF_TEST_CATEGORIES end,
       run = function(id)
-        local r = RunSelfTest(id)
+        local r = ns.RunSelfTest(id)
         Journal("mechanic-test", { id = id, passed = r.passed and true or false })
         return r
       end,
-      runAll = function() local p, t = RunAllSelfTests("mechanic") return p, t end,
+      runAll = function() local p, t = ns.RunAllSelfTests("mechanic") return p, t end,
       getResult = function(id) return selfResults[id] end,
     },
   })
@@ -3380,7 +3464,7 @@ local function OnAddonMessage(prefix, msg, channel, sender)
 end
 
 -- Everyone worth asking: your target, your group and your friends, each with why they're listed.
-local function CompareList()
+function ns.CompareList()
   local list, seen = {}, {}
   local me = FullName(UnitName("player"))
   local function add(name, why, online)
@@ -3408,14 +3492,14 @@ local function CompareList()
   return list
 end
 
-local function Ago(t)
+function ns.Ago(t)
   local m = math.floor((time() - t) / 60)
   if m < 60 then return m .. " min ago" end
   if m < 48 * 60 then return math.floor(m / 60) .. " h ago" end
   return math.floor(m / 1440) .. " days ago"
 end
 
-local function PrintBoard(list)
+function ns.PrintBoard(list)
   local a, c = MyTotals()
   Print("Lap board (alpha), today / 7 days / all time, whole account:")
   Print("  |cffaaaaaaNot tested with other players yet, so the numbers are a preview. If one looks wrong, please report it.|r")
@@ -3428,7 +3512,7 @@ local function PrintBoard(list)
   table.sort(rows, function(x, y) return x.peer.acct[3] > y.peer.acct[3] end)
   for _, r in ipairs(rows) do
     local fresh = lastAsk and r.peer.at >= time() - ANSWER_WINDOW
-    local when = fresh and "" or (", " .. (r.p.online and "no answer now" or "offline") .. ", last seen " .. Ago(r.peer.at))
+    local when = fresh and "" or (", " .. (r.p.online and "no answer now" or "offline") .. ", last seen " .. ns.Ago(r.peer.at))
     Print(string.format("  %s (%s%s): %d / %d / %d (their character %d / %d / %d)", ShortName(r.p.name), r.p.why, when,
       r.peer.acct[1], r.peer.acct[2], r.peer.acct[3], r.peer.char[1], r.peer.char[2], r.peer.char[3]))
   end
@@ -3440,7 +3524,7 @@ local function PrintBoard(list)
   if #rows == 0 and #none == 0 then Print("  Nobody to compare with yet: target a player, join a group or add friends.") end
 end
 
-local function CompareCommand(args)
+function ns.CompareCommand(args)
   local sub, val = (args or ""):lower():match("^%s*(%S*)%s*(%S*)")
   if sub == "share" then
     if val == "on" then db.settings.share = nil elseif val == "off" then db.settings.share = false end
@@ -3448,10 +3532,10 @@ local function CompareCommand(args)
       .. ". /aic compare share on or off. Only lap counts are sent, to players who ask.")
     return
   end
-  local list = CompareList()
-  if not Comm() then Print("This client can't send addon messages, so the board shows saved totals only.") PrintBoard(list) return end
+  local list = ns.CompareList()
+  if not Comm() then Print("This client can't send addon messages, so the board shows saved totals only.") ns.PrintBoard(list) return end
   local now = GetTime()
-  if lastAsk and now - lastAsk < ASK_GAP then PrintBoard(list) return end
+  if lastAsk and now - lastAsk < ASK_GAP then ns.PrintBoard(list) return end
   lastAsk = now
   local channel = (IsInRaid and IsInRaid() and "RAID") or (IsInGroup and IsInGroup() and "PARTY") or nil
   if channel then Send("Q", channel) end
@@ -3461,31 +3545,46 @@ local function CompareCommand(args)
       if Send("Q", "WHISPER", p.name) then asked = asked + 1 end
     end
   end
-  DebugLog(string.format("Compare: asked %d players%s", asked, channel and (" and the " .. channel:lower()) or ""), "CORE")
+  DebugLog(string.format("Compare: asked %d players%s", asked, channel and (" and the " .. channel:lower()) or ""), "CORE", "verbose")
   Print(string.format("Asking %d players%s...", asked + (channel and GetNumGroupMembers() - 1 or 0), channel and " (and your group)" or ""))
-  C_Timer.After(COMPARE_WAIT, function() PrintBoard(list) end)
+  C_Timer.After(COMPARE_WAIT, function() ns.PrintBoard(list) end)
 end
 
 local function RegisterComm()
   if Comm() and C_ChatInfo.RegisterAddonMessagePrefix then pcall(C_ChatInfo.RegisterAddonMessagePrefix, COMM_PREFIX) end
 end
-ns.compare = { command = CompareCommand, onMessage = OnAddonMessage, register = RegisterComm }
+ns.compare = { command = ns.CompareCommand, onMessage = OnAddonMessage, register = RegisterComm }
 end)()
 
-local function HelpText()
+-- There's no settings window: the settings are commands, so /aic settings (or options) prints each one's current
+-- value next to the command that changes it.
+function ns.SettingsCommand()
+  local function onoff(v) return v and "on" or "off" end
+  Print("Settings (type the command to change one):")
+  Print("  HUD: " .. onoff(db.settings.hud) .. "  -  /aic hud")
+  Print("  Lap messages in chat: " .. onoff(db.settings.chat) .. "  -  /aic chat")
+  Print(string.format("  Lap type: a zone needs %d%% of a lap  -  /aic minzone <0-50>", db.settings.minzone or DEFAULT_MINZONE))
+  Print("  Estimated courses: " .. onoff(db.settings.estimates ~= false) .. "  -  /aic estimates on|off")
+  Print("  Share your lap totals (compare): " .. onoff(db.settings.share ~= false) .. "  -  /aic compare share on|off")
+  Print("  Chat logging: " .. ns.ChatLevel() .. (db.settings.chatLog and "" or " (the default)") .. "  -  /aic log off|basic|verbose")
+end
+
+function ns.HelpText()
   Print("/aic - open stats window")
+  Print("/aic settings (or options) - your settings and the commands that change them")
+  Print("/aic log off|basic|verbose - how much the addon logs to chat (lap messages, warnings and replies always show)")
   Print("/aic map - open the map of every lap spot; /aic map <id> opens one spot's map")
-  Print("/aic test <id> - pin a course on the world map (and minimap, with TomTom); /aic test clear removes the pins")
+  Print("/aic test <id> - pin a course on the world map (and minimap, with TomTom); /aic test clear, [Clear] in chat or Clear pins in the map window removes them")
   Print("/aic estimates [on|off] - use guessed tracks for spots that aren't calibrated (on by default)")
-  Print("/aic spot - list the lap spots in this city; /aic spot <city> or /aic spot all lists others; /aic spot <id> walks you through calibrating one")
-  Print("/aic course - pin the course you most recently started, with a TomTom arrow that leads you round it; /aic course clear removes it")
+  Print("/aic spot (or the Spots button in the stats window) - list the lap spots in this city; /aic spot <city> or /aic spot all lists others; /aic spot <id> walks you through calibrating one")
+  Print("/aic course (or Pin course in the map window) - pin the course you most recently started, with a TomTom arrow that leads you round it; /aic course clear removes it")
   Print("/aic ring new <name> [faction] - calibrate a center-stone-and-rings track (see /aic ring)")
   Print("/aic track new <name> [faction] - calibrate a simple checkpoint loop (see /aic track)")
-  Print("/aic track list | export <name> | delete <name>")
-  Print("/aic hud - toggle the on-screen HUD (off by default)   /aic chat - toggle lap messages (off by default)   /aic debug - position info")
+  Print("/aic track list | export <name> | delete <name>  (or the [Your tracks], [Export] and [Delete] links in chat)")
+  Print("/aic hud (or the HUD button in the stats window) - toggle the on-screen HUD (off by default)   /aic chat - toggle lap messages (off by default)   /aic debug - position info")
   Print("/aic minzone <percent> - share of a lap a zone needs to count toward its type (default 10)")
-  Print("/aic compare (alpha, not tested yet) - your laps next to your friends', party's and target's, if they run the addon (share on|off)")
-  Print("/aic selftest - check the addon works on this client: maps, courses, a simulated lap of each")
+  Print("/aic compare (alpha, not tested yet) - your laps next to your friends', party's and target's, if they run the addon (share on|off). The Compare button in the stats window does the same")
+  Print("/aic selftest (or the Self-test button in the stats window) - check the addon works on this client: maps, courses, a simulated lap of each")
   Print("/aic wipe confirm - delete ALL saved lap data (tracks are kept)")
 end
 
@@ -3499,24 +3598,34 @@ SlashCmdList["AZEROTHIDLECUP"] = function(msg)
 
   if cmd == "" or cmd == "show" or cmd == "stats" then
     ToggleUI()
+  elseif cmd == "settings" or cmd == "options" then
+    ns.SettingsCommand()
+  elseif cmd == "log" then
+    local want = rest:lower()
+    if ns.LOG_LEVELS[want] then
+      db.settings.chatLog = want
+      Print("Chat logging: " .. want .. ".")
+    elseif want == "" then
+      Print("Chat logging: " .. ns.ChatLevel() .. (db.settings.chatLog and "" or " (the default)") .. ". Change it with /aic log off|basic|verbose.")
+    else
+      Print("Usage: /aic log off|basic|verbose")
+    end
   elseif cmd == "spot" or cmd == "spots" then
-    SpotCommand(cmd == "spots" and "" or rest)
+    ns.SpotCommand(cmd == "spots" and "" or rest)
   elseif cmd == "map" or cmd == "maps" then
-    MapCommand(rest)
+    ns.MapCommand(rest)
   elseif cmd == "course" then
-    CourseCommand(rest)
+    ns.CourseCommand(rest)
   elseif cmd == "test" then
-    TestCommand(rest)
+    ns.TestCommand(rest)
   elseif cmd == "estimates" then
-    EstimateCommand(rest)
+    ns.EstimateCommand(rest)
   elseif cmd == "ring" then
-    RingCommand(rest)
+    ns.RingCommand(rest)
   elseif cmd == "track" then
-    TrackCommand(rest)
+    ns.TrackCommand(rest)
   elseif cmd == "hud" then
-    db.settings.hud = not db.settings.hud
-    Print("HUD " .. (db.settings.hud and "on" or "off") .. " (shift-drag to move, right-click to open stats)")
-    UpdateHUD()
+    ns.ToggleHUD()
   elseif cmd == "chat" then
     db.settings.chat = not db.settings.chat
     Print("Lap messages " .. (db.settings.chat and "on" or "off"))
@@ -3531,9 +3640,9 @@ SlashCmdList["AZEROTHIDLECUP"] = function(msg)
   elseif cmd == "compare" then
     ns.compare.command(rest)
   elseif cmd == "selftest" then
-    SelfTestCommand()
+    ns.SelfTestCommand()
   elseif cmd == "debug" then
-    DebugCommand()
+    ns.DebugCommand()
   elseif cmd == "wipe" then
     if rest:lower() == "confirm" then
       for _, c in pairs(db.chars) do
@@ -3546,8 +3655,10 @@ SlashCmdList["AZEROTHIDLECUP"] = function(msg)
     else
       Print("This deletes every character's lap history. Type /aic wipe confirm to proceed.")
     end
+  elseif cmd == "help" or cmd == "?" then
+    ns.HelpText()
   else
-    HelpText()
+    Print(string.format("Unknown command '%s': /aic help lists them.", cmd))
   end
 end
 
@@ -3582,6 +3693,12 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
       db.settings.version = 2
     end
     if db.settings.minzone == nil then db.settings.minzone = DEFAULT_MINZONE end
+    -- Chat logging is off by default on every build. Once: a dev install that already had saved data (a developer's
+    -- game, which ran at basic before the default changed) gets basic saved, so an update never quiets it.
+    if not db.settings.chatLogUpgraded then
+      if db.settings.chatLog == nil and not freshInstall and ns.IsDevBuild() then db.settings.chatLog = "basic" end
+      db.settings.chatLogUpgraded = true
+    end
 
     -- One-time migration: laps used to be stored as plain totals; they are now kept per spot.
     -- Older data was all recorded on the Orgrimmar roof, so file it under that spot.
@@ -3655,7 +3772,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     BuildEstimates()
     local estimated = 0
     for _, t in ipairs(db.tracks) do if t.estimated then estimated = estimated + 1 end end
-    DebugLog(string.format("Logged in as %s on %s; %d courses (%d estimated)", tostring(charKey), ADDON, #db.tracks, estimated), "LOAD")
+    DebugLog(string.format("Logged in as %s on %s; %d courses (%d estimated)", tostring(charKey), ADDON, #db.tracks, estimated), "LOAD", "basic")
     RegisterWithMechanic()
     ns.compare.register()
 

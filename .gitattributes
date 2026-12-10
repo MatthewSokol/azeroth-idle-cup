@@ -4,6 +4,8 @@
 *.md text eol=lf
 *.json text eol=lf
 *.js text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
 *.svg text eol=lf
 *.png binary
 *.tga binary

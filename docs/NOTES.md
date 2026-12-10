@@ -4,7 +4,7 @@ Summarized from the Claude chat where the addon was built (2026-10-30 to 2026-11
 
 ## Status
 
-- The current version is 1.0.0. It's the first public release, tested in game on WoW Forever.
+- The current version is 1.0.1. 1.0.0 was the first public release, tested in game on WoW Forever.
 - Only Org500 on Classic Era is calibrated and shipped as a preset. It was calibrated in game, but the 1.3.x spot code has not been run in WoW.
 - Every other spot runs on an estimate built from its route.
 - On WoW Forever, Org500 borrows the Classic Era measurement as an estimate until it is calibrated there.
@@ -33,6 +33,10 @@ Summarized from the Claude chat where the addon was built (2026-10-30 to 2026-11
   YouTube and TikTok were searched too, but ground-level clips couldn't settle questions like whether you can run behind the Cathedral, so those are left for in-game checks.
 - **WoW Forever maps.** Wowhead's Forever data shows Forever uses the Classic Era map IDs (1453 to 1458). Its city maps match Classic except Stormwind, which now includes the harbor. Twelve NPCs that appear on both clients give a fit of x' = 0.777x + 19.4, y' = 0.773y + 24.7, good to 0.4%. Forever's Dalaran (dropped in 1.0.0) had its own rotated fit onto the Alterac Mountains map, but the city itself turned out to be an instanced map. `foreverTransform` in `spot-maps.json` holds the Stormwind fit, and `build-maps.ps1` writes a separate `SpotMaps.lua` for each client.
 - **Spot names.** These follow the "x Derby", "x Dash", "x Circuit" and "x NNN" pattern.
+
+- **The 200-local limit.** `AzerothIdleCup.lua` is one chunk, and Lua (5.1 in the game, 5.3 in the tests) allows 200 locals in a chunk; it was at the limit until the command, menu, window and self-test helpers moved onto `ns` (168 of 200 after that). Put new functions on the `ns` table (`ns.ToggleHUD = function ...`) instead of new top-level `local`s. `node tools/locals-headroom.js` reports the count, and `verify.js` fails the build below 20 to spare; past 200 the game would refuse to load the file.
+
+- **Chat logging levels (wow-mod-dev ui.md §5).** `ns.Log(level, msg)`; only an explicit `/aic log` choice is saved (`settings.chatLog`). Off by default on every build, and a saved choice is never changed. `install.ps1` stamps `## X-Dev-Build: <git describe>` into the installed .toc (`verify.js` ignores that line); a one-time upgrade (`settings.chatLogUpgraded`) saves basic for a dev install that already had data, so the developer's game keeps the level it ran at. Classification: the lap message stays a feature behind its own `/aic chat` switch (an opt-in a player chose, not a log line); "Started <course>" and the login summary are basic; the per-lap detail line and compare queries are verbose. `/aic debug` stays the one-shot position report the checklist uses, not a verbose toggle.
 
 ## Org500 calibration (Classic Era)
 

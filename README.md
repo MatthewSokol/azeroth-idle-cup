@@ -6,17 +6,24 @@
 
 *Automatic lap counting and stats for the Orgrimmar bank roof, and every other city circuit you run to kill time.*
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue) ![WoW Forever](https://img.shields.io/badge/WoW%20Forever-16001-8788ee)
+![Version](https://img.shields.io/badge/version-1.0.1-blue) ![WoW Forever](https://img.shields.io/badge/WoW%20Forever-16001-8788ee)
 
 </div>
 
-Waiting on a queue? Run the bank roof. Azeroth Idle Cup counts every lap for you, with no start button and no stop button. It works out which line you ran and keeps the numbers for each character and across your whole account. It stays silent until you ask for your stats.
-
-## Screenshots
-
-Running the Orgrimmar bank roof, with the HUD counting the lap:
+Waiting on a queue? Run the bank roof. Azeroth Idle Cup is a lap counter: it counts every lap for you, with no start button and no stop button. It works out which line you ran and keeps the numbers for each character and across your whole account. It stays silent until you ask for your stats.
 
 ![Running Org500 with the HUD showing the lap in progress](docs/screenshots/1-running-org500.png)
+
+## What makes Azeroth Idle Cup different
+
+- **Courses ready in all six capital cities:** 16 of them, from the Orgrimmar bank roof to the Stormwind fountains and the Great Forge. Nothing to set up and no coordinates to type: run, and it counts.
+- **Laps typed by how tight you run:** Inner, Middle and Outer on the ring courses, and a lap that drifts between them counts as the tightest band it held.
+- **Stats over time:** session, today, 7 and 30 days and all time, with laps per hour, for one character, a group of them or your whole account.
+- **Every course on a map:** `/aic map` shows each route with you on it, and with TomTom the pins and an arrow lead you round.
+- **Measure your own course** by walking it in game, as a ring round a centre or a loop of checkpoints.
+- **Made for WoW Forever.**
+
+## Screenshots
 
 The stats window (`/aic`), per lap type, with the Map button:
 
@@ -111,13 +118,15 @@ The routes are traced from the game's own minimap tiles, the patrol paths of cit
 | Command | What it does |
 | --- | --- |
 | `/aic` | Open the stats window |
-| `/aic help` | List the commands in game |
-| `/aic hud` | Toggle the on-screen HUD (shift-drag to move, right-click to open stats) |
+| `/aic settings` (or `/aic options`) | List your settings, each with the command that changes it |
+| `/aic log off|basic|verbose` | How much the addon logs to chat. Off by default (your choice is kept across updates); basic adds routine lines (a course started, the login summary); verbose adds detail for chasing a problem. Lap messages (`/aic chat`), warnings and replies to your commands always show |
+| `/aic help` (or `/aic ?`) | List the commands in game. A mistyped command says so in one line and points here |
+| `/aic hud` | Toggle the on-screen HUD (shift-drag to move, right-click to open stats). The Show HUD / Hide HUD button in the stats window does the same |
 | `/aic chat` | Toggle lap-complete messages |
 | `/aic minzone <0-50>` | Set the percent of a lap a band needs to count toward its type (default 10) |
 | `/aic debug` | Show position info for troubleshooting |
-| `/aic compare` | **Alpha, not tested with other players yet.** Your laps today, over 7 days and all time (whole account, and this character), next to your friends', party's and target's, if they run the addon too. Offline friends show what they had when you last saw them. Only lap counts are shared, and only with players who ask; `/aic compare share off` stops it |
-| `/aic selftest` | Check the addon works on this client: maps, courses, and a simulated lap of each. If something seems off, run it and include the result in a bug report |
+| `/aic compare` | **Alpha, not tested with other players yet.** Your laps today, over 7 days and all time (whole account, and this character), next to your friends', party's and target's, if they run the addon too. Offline friends show what they had when you last saw them. Only lap counts are shared, and only with players who ask; `/aic compare share off` stops it. The Compare button in the stats window does the same |
+| `/aic selftest` | Check the addon works on this client: maps, courses, and a simulated lap of each. If something seems off, run it and include the result in a bug report. The Self-test button in the stats window does the same |
 | `/aic wipe confirm` | Delete **all** lap history for every character (tracks are kept) |
 
 ### Spots and tracks
@@ -127,18 +136,18 @@ The routes are traced from the game's own minimap tiles, the patrol paths of cit
 | `/aic map` | Open the map window at the spot you're standing in, or else the last one you had open |
 | `/aic map <id>` | Open one spot's map |
 | `/aic test <id>` | Pin a course on the world map, numbered in lap order. With [TomTom](https://www.curseforge.com/wow/addons/tomtom) installed, the pins also show on the minimap |
-| `/aic test clear` | Remove the course pins |
-| `/aic course` | Pin the course you most recently started, or else the one you're standing in. With TomTom, an arrow points to the next pin and moves on as you reach each one |
-| `/aic course clear` | Remove the course pins and arrow |
-| `/aic spot` | List the spots in the city you're in and whether each is calibrated or estimated |
+| `/aic test clear` | Remove the course pins. The Clear pins button in the map window and the [Clear] link after the pinning message do the same |
+| `/aic course` | Pin the course you most recently started, or else the one you're standing in. With TomTom, an arrow points to the next pin and moves on as you reach each one. The Pin course button in the map window does the same |
+| `/aic course clear` | Remove the course pins and arrow (or click Clear pins in the map window, or [Clear] in chat) |
+| `/aic spot` | List the spots in the city you're in and whether each is calibrated or estimated. The Spots button in the stats window does the same |
 | `/aic spot <city>` | List another city's spots, like `/aic spot stormwind` |
 | `/aic estimates [on\|off]` | Turn the guessed tracks on or off (on by default) |
 | `/aic spot all` | List every city's spots |
-| `/aic spot <id>` | Walk through calibrating a spot |
-| `/aic track list` | List your tracks |
+| `/aic spot <id>` | Walk through calibrating a spot. The [Calibrate] link beside each spot in `/aic spot` does the same |
+| `/aic track list` | List your tracks. The [Your tracks] link at the end of `/aic spot` does the same |
 | `/aic track radius <name> <yards>` | Change a checkpoint track's radius |
-| `/aic track export <name>` | Open a copyable preset line |
-| `/aic track delete <name>` | Delete a track |
+| `/aic track export <name>` | Open a copyable preset line. The [Export] link after each track in the list does the same |
+| `/aic track delete <name>` | Delete a track. The [Delete] link after each track in the list asks first, then [Yes, delete] deletes it |
 
 ### Calibrating your own track
 

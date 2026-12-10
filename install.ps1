@@ -21,6 +21,14 @@ foreach ($c in $clients) {
     $dst = Join-Path $addons $c.Folder
     New-Item -ItemType Directory -Force $dst | Out-Null
     Copy-Item -Path (Join-Path (Join-Path $PSScriptRoot $c.Folder) "*") -Destination $dst -Recurse -Force
+    # Mark it as a dev build (a release zip has no such line). Chat logging's one-time upgrade reads it.
+    $dev = (git -C $PSScriptRoot describe --tags --always --dirty 2>$null)
+    if (-not $dev) { $dev = "dev" }
+    $toc = Join-Path $dst "$($c.Folder).toc"
+    $lines = Get-Content $toc | Where-Object { $_ -notmatch '^## X-Dev-Build:' }
+    $out = @()
+    foreach ($l in $lines) { $out += $l; if ($l -match '^## Version:') { $out += "## X-Dev-Build: $dev" } }
+    [IO.File]::WriteAllLines($toc, [string[]]$out)  # no byte-order mark: the game reads the first line as-is
     Write-Host "Installed $($c.Folder) to $dst"
     $installed++
 }

@@ -2,6 +2,22 @@
 
 The addon ships for WoW Forever only, starting with 1.0.0 (Classic Era support was dropped; BACKLOG.md says how to bring it back). One CurseForge project, Azeroth Idle Cup, with one file per release: `AzerothIdleCup-Forever`.
 
+## Uploads from a tag (CI)
+
+Releases upload themselves from a git tag in this repo (`MatthewSokol/azeroth-idle-cup-dev`), the way Waterboy Reimagined does:
+
+- **Checks** (`.github/workflows/checks.yml`) runs `node tools/verify.js` on every push.
+- **Release** (`.github/workflows/release.yml`) runs on a pushed `vX.Y.Z` tag on main: it runs verify, builds the zip with `release.ps1` (pwsh on Linux), checks it with `tools/check-zip.js`, and uploads it with `tools/cf-upload.js` and the version's CHANGELOG entry. The run summary gives the CurseForge file id and what's left by hand (description, Images tab).
+- **Dry run:** a manual run, or a branch push that changes the release files, builds and checks the zip and uploads nothing.
+- **Beta, then promote:** every candidate ships as a **Beta** (`CF_RELEASE_TYPE` stays `beta`), pushed by Claude once its [beta] checklist rows pass (the user's standing OK, unless the check shows a blocking bug). A Beta reaches only players who opt in to Beta files. After each upload the workflow makes a GitHub prerelease for the tag with the zip and a `CurseForge file: <id>` line, since CurseForge's API can't list a project's files. **Promoting** that Beta to Release needs the user's go-ahead and keeps the same file and version: `gh workflow run promote.yml -f version=x.y.z -f dry_run=false` (`.github/workflows/promote.yml`) finds the id in the GitHub release, switches the CurseForge file to Release (`tools/cf-promote.js`, the upload API's `update-file`) and marks the GitHub release as a full release. Its default dry run only finds the id and checks the token.
+- **Names:** the addon folder, display name and public repo come from `tools/addon.json`.
+- **Settings:** the secret `CF_API_KEY` (a CurseForge API token: the user adds it, nobody else handles it), and the variables `CF_GAME_VERSION=1.60.1` (WoW Forever) and `CF_RELEASE_TYPE=beta`. The project id comes from the TOC's `## X-Curse-Project-ID` (1805522).
+- **One uploader only:** don't connect CurseForge's GitHub packaging webhook to either repo.
+- **Tags:** lightweight, plain `vX.Y.Z` (no suffix), pushed by name (`git push origin vX.Y.Z`). The tag must match the .toc version and sit on main.
+- **The public repo** (`MatthewSokol/azeroth-idle-cup`) gets the version's snapshot commit and tag when a Beta is promoted to Release; it has no workflow and no secret.
+
+The manual steps below still describe what the workflow does, and are the fallback.
+
 ## 1. Before every release
 
 1. Test the build in game on WoW Forever. The release checklist page covers it; at a minimum, check that:
@@ -54,8 +70,8 @@ The script takes the version from the `.toc`. It dates every file in the zip 00:
 1. Sign in at [authors.curseforge.com](https://authors.curseforge.com) and create a new project. Pick **World of Warcraft**, then **Addons**.
 2. Fill in the project:
    - **Name:** Azeroth Idle Cup
-   - **Summary:** Automatically counts laps around city circuits, from the Orgrimmar bank roof to Fountain Derby. This is the `## Notes:` line from the `.toc`.
-   - **Description:** Adapt the README. Keep the features, the lap spots, the slash commands, the known issues and the FAQ. Leave out the repository layout. The repo is public: https://github.com/MatthewSokol/azeroth-idle-cup.
+   - **Summary:** the `## Notes:` line from the `.toc` (also in `docs/listing.md`): one sentence of 80 to 150 characters with "lap counter".
+   - **Description:** paste `docs/curseforge-description.md` (built from the released README, with absolute image and link URLs on the public repo). Rebuild it from the public README after each release, so it never advertises unreleased changes.
    - **Category:** Pick whatever fits best in CurseForge's list. Achievements or Miscellaneous are likely candidates.
    - **Logo:** Upload a square image: the addon icon, or a screenshot of the stats window.
    - **License:** MIT, matching `LICENSE` and the `## X-License` line in the `.toc`.

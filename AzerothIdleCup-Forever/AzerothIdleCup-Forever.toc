@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Azeroth Idle Cup (WoW Forever)
-## Notes: Automatically counts laps around city circuits, from the Orgrimmar bank roof to Fountain Derby. Per-character and account-wide stats by session/day/week/month/all time, with laps per hour.
-## Version: 1.0.0
+## Notes: A lap counter for city circuits: counts every lap on the Orgrimmar bank roof, Fountain Derby and 14 more courses.
+## Version: 1.0.1
 ## Author: MatthewSokol
 ## X-License: MIT
 ## X-Curse-Project-ID: 1805522
