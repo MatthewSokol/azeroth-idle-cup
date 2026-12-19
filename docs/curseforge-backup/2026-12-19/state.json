@@ -1,0 +1,49 @@
+{
+  "project": 1805522,
+  "readAt": "2026-12-19T19:17:35.475Z",
+  "source": "author pages (read only): description editor, media gallery, relations, general settings",
+  "gallery": [
+    {
+      "title": "Running Org500",
+      "caption": "Laps count automatically on the Orgrimmar bank roof. The HUD shows today’s laps and the lap you’re on.",
+      "featured": true,
+      "file": "gallery/1-running-org500-png.png",
+      "url": "https://media.forgecdn.net/attachments/2205/488/1-running-org500-png.png"
+    },
+    {
+      "title": "Stats window\t",
+      "caption": "Laps per character or account-wide, by session, day, week, month and all time, with Inner, Middle and Outer lap types and laps per hour.",
+      "featured": true,
+      "file": "gallery/2-stats-window-png.png",
+      "url": "https://media.forgecdn.net/attachments/2205/489/2-stats-window-png.png"
+    },
+    {
+      "title": "Map window",
+      "caption": "Every course on the city map, with your position and the lap rings drawn to scale.",
+      "featured": false,
+      "file": "gallery/3-map-window-png.png",
+      "url": "https://media.forgecdn.net/attachments/2205/490/3-map-window-png.png"
+    },
+    {
+      "title": "Course arrow (TomTom)",
+      "caption": "With TomTom installed, /aic course pins the course and an arrow points you to the next pin.",
+      "featured": false,
+      "file": "gallery/4-course-arrow-png.png",
+      "url": "https://media.forgecdn.net/attachments/2205/491/4-course-arrow-png.png"
+    },
+    {
+      "title": "Spot list (Orgimmar)",
+      "caption": "/aic spot lists the courses in your city, with a description of each and a [Mark path] link to pin it.",
+      "featured": false,
+      "file": "gallery/5-spot-list-png.png",
+      "url": "https://media.forgecdn.net/attachments/2205/492/5-spot-list-png.png"
+    }
+  ],
+  "relations": [],
+  "general": {
+    "name": "Azeroth Idle Cup",
+    "slug": "azeroth-idle-cup",
+    "summary": "Automatically counts laps around city circuits, from the Orgrimmar bank roof to Fountain Derby. Per-character and account-wide stats by session/day/week/month/all time, with laps per hour.",
+    "mainCategory": "Miscellaneous"
+  }
+}
