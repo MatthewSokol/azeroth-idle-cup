@@ -39,6 +39,26 @@ Classic Era support was dropped in 1.0.0 (BACKLOG.md says how to bring it back).
 - Log diagnostic events with `DebugLog(msg, category)` (laps, courses started, logins, self-test runs), not `Print`, which is for players. Categories are MechanicLib's: `CORE`, `LOAD`, `TRIGGER`, `VALIDATION`...
 - Mechanic's desktop half (the `mech` CLI and its MCP tools) isn't installed here. Results come from saved variables instead: `node tools/release-check.js` reads them.
 
+## Demo
+
+`/aic demo` (`Demo.lua`) is the public demo tour (wow-mod-dev `references/demo.md`): one step per README feature, in the real windows, on made-up data. It swaps the windows' state for in-memory copies through `ns.DemoState` (RoofLapsDB itself is never replaced), pauses lap counting and time online, and `ns.DemoRefuse` in `AzerothIdleCup.lua` is the one guard: pins, compare messages, calibrating, tracks and settings changes are refused (self-test "Demo tour guard"). Every window gets a DEMO marker through `ns.DemoMark`; `/aic demo shots` hides it, on dev builds only (`DemoShots.lua` in the .toc's `#@do-not-package@` block; `release.ps1` leaves it out and `check-zip.js` fails if it ships). A loading screen or logging out ends the tour. A feature added later gets its step in `STEPS`.
+
+Every listing screenshot can be staged with `/aic demo <step>` plus `/aic demo shots` on a dev build, on any character (the arrow shot needs you in the showcase course's city to point somewhere useful).
+
+| Step | What it shows | Screenshot |
+| --- | --- | --- |
+| `laps` | The HUD with today's laps and a lap 62% round, Middle band | 1-running-org500 |
+| `types` | The stats window for Org500 (Fountain Derby for the Alliance): Inner, Middle, Outer, Mixed; with the tour panel beside it | 2-stats-window (End tour first, or drag the panel off), 6-demo-tour |
+| `stats` | The same window: Session to All time, Laps/hr and Laps/hr (zone) | 2-stats-window |
+| `chars` | All characters together (three made-up ones on Testrealm) | |
+| `spots` | `/aic spot` for Orgrimmar (Stormwind for the Alliance) in chat | 5-spot-list |
+| `map` | The map window at the showcase course | 3-map-window |
+| `pins` | The showcase course pinned on the world map and, with TomTom, the minimap and arrow (unsaved waypoints, removed when the tour ends); the player's own Pin course stays refused | 4-course-arrow (stand in that city) |
+| `quiet` | An example lap message; `/aic hud`, `/aic chat`, `/aic settings` | |
+| `tracks` | Explained only: calibrating and making your own course; how to start for real | |
+
+The What's new popup (`WhatsNew.lua`, wow-mod-dev `references/whats-new.md`): add a version's highlights to `ns.WhatsNew` when its version is made, from its `### Added`/`### Changed` bullets; a fix-only version adds none. `RoofLapsDB.lastSeenVersion` is saved when it closes.
+
 ## Release pipeline
 
 Run it like CI/CD: each stage is a gate, a code change sends the build back through the automated stages, and nothing ships unless the gates are green on the same build. The checklist page (test plan artifact) follows the same stages.

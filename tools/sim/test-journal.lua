@@ -3,7 +3,7 @@ local fails = 0
 local function fail(s) fails = fails + 1; log("FAIL " .. s) end
 local function check(cond, s) if not cond then fail(s) end end
 
-C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "1.0.0" or nil end, GetAddOnInfo = false }
+C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "1.1.0" or nil end, GetAddOnInfo = false }
 local function entries(ev)
   local list = {}
   for _, e in ipairs(RoofLapsDB.journal or {}) do if e.ev == ev then list[#list + 1] = e end end
@@ -36,7 +36,7 @@ for _, pkg in ipairs({ "forever" }) do
   local laps = entries("lap")
   log(string.format("%s: journal after a Grommash lap: %d lap entries, first %s v%s", pkg, #laps,
     laps[1] and laps[1].course or "-", laps[1] and laps[1].v or "-"))
-  check(#laps == 1 and laps[1].course == "Grommash Dash" and not laps[1].estimated and laps[1].v == "1.0.0"
+  check(#laps == 1 and laps[1].course == "Grommash Dash" and not laps[1].estimated and laps[1].v == "1.1.0"
     and type(laps[1].t) == "number", pkg .. " lap journaled")
 
   -- The self-test's simulated laps are not journaled; the run itself is, with who ran it and whether Mechanic was there.
@@ -45,7 +45,7 @@ for _, pkg in ipairs({ "forever" }) do
   slash("selftest")
   local st = entries("selftest")
   check(#entries("lap") == 1, pkg .. " simulated laps stay out of the journal")
-  check(#st == 1 and st[1].passed == 8 and st[1].total == 8 and st[1].via == "command" and st[1].mechanic == false,
+  check(#st == 1 and st[1].passed == 10 and st[1].total == 10 and st[1].via == "command" and st[1].mechanic == false,
     pkg .. " self-test journaled")
   check(not st[1] or not st[1].fresh, pkg .. " existing saved data isn't a clean install")
 

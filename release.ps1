@@ -27,7 +27,11 @@ foreach ($f in $folders) {
     $src = Join-Path $root $f
     $zipPath = Join-Path $dist "$f-$version.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-    $files = @(Get-ChildItem $src -Recurse -File | ForEach-Object {
+    # Dev-only files (between #@do-not-package@ and #@end-do-not-package@ in the .toc, like DemoShots.lua) stay out.
+    $tocText = [System.IO.File]::ReadAllText((Join-Path $src "$f.toc"))
+    $devBlock = [regex]::Matches($tocText, "(?ms)^#@do-not-package@\r?\n(.*?)^#@end-do-not-package@\r?\n?")
+    $devFiles = @($devBlock | ForEach-Object { $_.Groups[1].Value -split "\r?\n" } | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+    $files = @(Get-ChildItem $src -Recurse -File | Where-Object { $devFiles -notcontains $_.Name } | ForEach-Object {
         @{ Path = $_.FullName; Entry = "$f/" + $_.FullName.Substring($src.Length + 1).Replace('\', '/') }
     })
     $files += @{ Path = (Join-Path $root "LICENSE"); Entry = "$f/LICENSE" }
@@ -38,6 +42,12 @@ foreach ($f in $folders) {
             $entry = $zip.CreateEntry($file.Entry, [System.IO.Compression.CompressionLevel]::Optimal)
             $entry.LastWriteTime = $stamp
             $out = $entry.Open()
+            if ($file.Entry -like "*.toc") {
+                # The packaged .toc without its dev-only block.
+                $bytes = [System.Text.Encoding]::UTF8.GetBytes([regex]::Replace([System.IO.File]::ReadAllText($file.Path), "(?ms)^#@do-not-package@\r?\n.*?^#@end-do-not-package@\r?\n?", ""))
+                try { $out.Write($bytes, 0, $bytes.Length) } finally { $out.Dispose() }
+                continue
+            }
             $in = [System.IO.File]::OpenRead($file.Path)
             try { $in.CopyTo($out) } finally { $in.Dispose(); $out.Dispose() }
         }

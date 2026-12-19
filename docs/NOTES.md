@@ -4,7 +4,7 @@ Summarized from the Claude chat where the addon was built (2026-10-30 to 2026-11
 
 ## Status
 
-- The current version is 1.0.1. 1.0.0 was the first public release, tested in game on WoW Forever.
+- The current version is 1.1.0. 1.0.0 was the first public release, tested in game on WoW Forever.
 - Only Org500 on Classic Era is calibrated and shipped as a preset. It was calibrated in game, but the 1.3.x spot code has not been run in WoW.
 - Every other spot runs on an estimate built from its route.
 - On WoW Forever, Org500 borrows the Classic Era measurement as an estimate until it is calibrated there.

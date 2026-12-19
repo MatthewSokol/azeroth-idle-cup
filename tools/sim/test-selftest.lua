@@ -33,7 +33,7 @@ for _, pkg in ipairs({ "forever" }) do
   local said = slash("selftest")
   local st = RoofLapsDB.selfTest
   log(string.format("%s: %s", pkg, said:match("Self%-test: [^|]*") or said:sub(1, 200)))
-  check(st and st.passed == st.total and st.total == 8, pkg .. " all checks pass")
+  check(st and st.passed == st.total and st.total == 10, pkg .. " all checks pass")
   check(totalLaps() == before, pkg .. " records no laps")
   local lapDetails = st and st.results.laps and st.results.laps.details or {}
   log(string.format("%s: simulated laps on %d courses, first: %s = %s", pkg, #lapDetails,
@@ -46,8 +46,8 @@ for _, pkg in ipairs({ "forever" }) do
   check(caps and caps.tests, pkg .. " registered with Mechanic")
   if caps then
     local p, t = caps.tests.runAll()
-    check(p == 8 and t == 8, pkg .. " Mechanic runAll")
-    check(#caps.tests.getAll() == 8 and #caps.tests.getCategories() == 3, pkg .. " Mechanic test list")
+    check(p == 10 and t == 10, pkg .. " Mechanic runAll")
+    check(#caps.tests.getAll() == 10 and #caps.tests.getCategories() == 3, pkg .. " Mechanic test list")
     check(caps.tests.getResult("maps") and caps.tests.getResult("maps").passed, pkg .. " Mechanic getResult")
     local buf = table.concat(caps.getDebugBuffer(), "\n")
     check(buf:find("Logged in as", 1, true) and buf:find("Self-test:", 1, true), pkg .. " debug buffer")
@@ -59,7 +59,7 @@ end
 withMechanic(false)
 loadAddon("forever", "Alliance", true)
 local said2 = slash("selftest")
-check(RoofLapsDB.selfTest and RoofLapsDB.selfTest.passed == 8, "self-test without Mechanic")
+check(RoofLapsDB.selfTest and RoofLapsDB.selfTest.passed == 10, "self-test without Mechanic")
 check(not said2:find("/mech tests", 1, true), "no Mechanic hint when it isn't installed")
 
 -- 3) It catches real problems: a city map with no world position, and a course that can't count a lap.

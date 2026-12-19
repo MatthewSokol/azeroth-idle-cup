@@ -209,7 +209,7 @@ $md = New-Object Text.StringBuilder
 # How a lap counts, in the same words the addon uses (LapRule in AzerothIdleCup.lua), for the default settings.
 function LapRule($s) {
   if ($s.kind -eq 'rings' -and $s.bands.Count -gt 1) {
-    return "A lap is one full circle round the middle, either way round. It counts as the tightest lap zone that made up at least 10% of it: five sections in $($s.bands[1]) and one in $($s.bands[0]) make a $($s.bands[0]) lap."
+    return "A lap is one full circle round the middle, either way round. It counts as the tightest lap zone that made up at least 10% of it: five sections in $($s.bands[1]) and one in $($s.bands[0]) make $(if ($s.bands[0] -match "^[AEIOUaeiou]") { "an" } else { "a" }) $($s.bands[0]) lap."
   }
   if ($data.routes.($s.id).outback) {
     return "A lap is out and back: from pin A to pin B and back to A (or B to A and back). Anywhere up to about 35 yards either side of the line between the pins counts. Stepping off it starts the lap over."

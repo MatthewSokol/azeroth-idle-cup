@@ -1,13 +1,19 @@
 ## Interface: 16001
 ## Title: Azeroth Idle Cup (WoW Forever)
 ## Notes: A lap counter for city circuits: counts every lap on the Orgrimmar bank roof, Fountain Derby and 14 more courses.
-## Version: 1.0.1
-## Author: MatthewSokol
+## Version: 1.1.0
+## Author: ViperXpyro
 ## X-License: MIT
 ## X-Curse-Project-ID: 1805522
+## X-Website: https://www.curseforge.com/wow/addons/azeroth-idle-cup
 ## OptionalDeps: !Mechanic
 ## SavedVariables: RoofLapsDB
 ## IconTexture: Interface\AddOns\AzerothIdleCup-Forever\Icon
 
 SpotMaps.lua
 AzerothIdleCup.lua
+WhatsNew.lua
+Demo.lua
+#@do-not-package@
+DemoShots.lua
+#@end-do-not-package@

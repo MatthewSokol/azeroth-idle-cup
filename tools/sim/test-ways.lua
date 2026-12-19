@@ -111,7 +111,7 @@ prints = {}
 click(testBtn)
 local byTestBtn = table.concat(prints, " | ")
 log("Self-test button: " .. byTestBtn:sub(1, 100))
-check(byTestBtn:find("of 8 passed", 1, true) and byTestBtn:gsub("%d+:%d+:%d+", "") == bySlashTest:gsub("%d+:%d+:%d+", ""), "the Self-test button runs the same checks as /aic selftest")
+check(byTestBtn:find("of 10 passed", 1, true) and byTestBtn:gsub("%d+:%d+:%d+", "") == bySlashTest:gsub("%d+:%d+:%d+", ""), "the Self-test button runs the same checks as /aic selftest")
 
 -- Tracks: /aic track list|export|delete, and chat links: [Your tracks] after /aic spot, [Export] and [Delete]
 -- (which asks first) after each track in the list.

@@ -30,6 +30,7 @@ docs/logo.png
 - docs/screenshots/3-map-window.png | Every course on the city map, with your position and the lap rings drawn to scale.
 - docs/screenshots/4-course-arrow.png | With TomTom installed, /aic course pins the course and an arrow points you to the next pin.
 - docs/screenshots/5-spot-list.png | /aic spot lists the courses in your city (here, Orgrimmar), each with [Mark path] and [Calibrate] links.
+- docs/screenshots/6-demo-tour.png | /aic demo walks you through every feature on made-up laps (1.1.0).
 
 ## Description
 README.md

@@ -68,7 +68,7 @@ log("/aic test org-drag: " .. pinned)
 check(pinned:find("The Drag, the street", 1, true) and pinned:find("Anywhere up to about 35 yards either side", 1, true), "/aic test describes Drag Dash")
 local roof = slash("test org-roof")
 log("/aic test org-roof: " .. roof:sub(1, 400))
-check(roof:find("On top of the Orgrimmar bank", 1, true) and roof:find("tightest lap zone that made up at least 10%% of it: five sections in Middle and one in Inner make a Inner lap"), "Org500 band rule")
+check(roof:find("On top of the Orgrimmar bank", 1, true) and roof:find("tightest lap zone that made up at least 10%% of it: five sections in Middle and one in Inner make an Inner lap"), "Org500 band rule: an Inner lap")
 local strength = slash("test org-strength")
 check(strength:find("full circle round the middle of the loop", 1, true), "one-band estimate rule")
 -- Grommash Dash ships measured (a preset), so it gets the calibrated checkpoint rule.

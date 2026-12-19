@@ -30,6 +30,9 @@ try {
   const listed = toc.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#")).map((l) => l.trim());
   for (const f of listed) if (!fs.existsSync(path.join(addon, f))) problems.push("missing " + f);
   if (!fs.existsSync(path.join(addon, "LICENSE"))) problems.push("missing LICENSE");
+  // The demo tour's screenshot mode (DemoShots.lua) and the .toc block that loads it are dev-only.
+  if (/do-not-package/.test(toc)) problems.push("the .toc still has its #@do-not-package@ block");
+  if (fs.existsSync(path.join(addon, "DemoShots.lua"))) problems.push("DemoShots.lua (dev-only screenshot mode) is in the zip");
   if (/^## X-Dev-Build:/m.test(toc)) problems.push("the .toc has a dev-build stamp (X-Dev-Build): build with release.ps1 from the repo, not from an installed copy");
   const all = [];
   const walk = (d, rel) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) =>

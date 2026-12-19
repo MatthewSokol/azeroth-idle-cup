@@ -76,7 +76,16 @@ function tocVersion(folder) {
 function installedAt(c) {
   const dir = path.join(WOW, c.game, "Interface", "AddOns", c.folder);
   if (!fs.existsSync(dir)) return null;
-  return Math.max(...fs.readdirSync(dir).map((f) => fs.statSync(path.join(dir, f)).mtimeMs));
+  // When the files went in. A zip install's modified times come from the zip, which keeps local time with no zone,
+  // so its 00:00 UTC dates can unpack hours in the future: ignore any time in the future and use the file's creation
+  // time (the unpack). An install over an existing copy keeps the old creation time but sets the modified time, so
+  // each file counts the later of the two.
+  const now = Date.now();
+  return Math.max(...fs.readdirSync(dir).map((f) => {
+    const s = fs.statSync(path.join(dir, f));
+    const times = [s.birthtimeMs, s.mtimeMs].filter((t) => t && t <= now);
+    return times.length ? Math.max(...times) : now;
+  }));
 }
 
 const ago = (s) => {

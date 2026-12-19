@@ -30,7 +30,8 @@ for (const c of CLIENTS) {
   const dst = path.join(WOW, c.game, "Interface", "AddOns", c.folder);
   const stale = fs.readdirSync(path.join(REPO, c.folder)).filter((f) => {
     const g = path.join(dst, f);
-    const norm = (p) => fs.readFileSync(p, "latin1").replace(/\r\n/g, "\n");
+    // install.ps1 stamps one "## X-Dev-Build:" line into the installed .toc (it marks a dev build): not a difference.
+    const norm = (p) => fs.readFileSync(p, "latin1").replace(/\r\n/g, "\n").replace(/^## X-Dev-Build:.*\n/m, "");
     return !fs.existsSync(g) || (fs.statSync(g).isFile() && norm(g) !== norm(path.join(REPO, c.folder, f)));
   });
   if (stale.length) { green = false; problems.push(`${c.name}: installed copy differs from the repo (${stale.join(", ")}): run node tools/verify.js --install`); say("  ! Installed copy differs from the repo: " + stale.join(", ")); }

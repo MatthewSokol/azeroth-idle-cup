@@ -11,6 +11,9 @@ const root = path.resolve(__dirname, "..", "..");
 const files = {
   maps_forever: "AzerothIdleCup-Forever/SpotMaps.lua",
   main_forever: "AzerothIdleCup-Forever/AzerothIdleCup.lua",
+  whatsnew_forever: "AzerothIdleCup-Forever/WhatsNew.lua",
+  demo_forever: "AzerothIdleCup-Forever/Demo.lua",
+  shots_forever: "AzerothIdleCup-Forever/DemoShots.lua",
 };
 let pre = "SRC = {}\n";
 for (const [k, p] of Object.entries(files)) {

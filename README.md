@@ -6,7 +6,7 @@
 
 *Automatic lap counting and stats for the Orgrimmar bank roof, and every other city circuit you run to kill time.*
 
-![Version](https://img.shields.io/badge/version-1.0.1-blue) ![WoW Forever](https://img.shields.io/badge/WoW%20Forever-16001-8788ee)
+![Version](https://img.shields.io/badge/version-1.1.0-blue) ![WoW Forever](https://img.shields.io/badge/WoW%20Forever-16001-8788ee)
 
 </div>
 
@@ -37,9 +37,13 @@ The map window, with the route and where you are:
 
 ![The TomTom arrow pointing to the next Org500 pin](docs/screenshots/4-course-arrow.png)
 
-`/aic spot` lists the courses in your city, with a [Mark path] link for each:
+`/aic spot` lists the courses in your city, each with [Mark path] and [Calibrate] links:
 
 ![The /aic spot list for Orgrimmar](docs/screenshots/5-spot-list.png)
+
+`/aic demo` walks you through every feature on made-up laps, here the lap types in the stats window:
+
+![The demo tour at step 2 of 9, beside the stats window](docs/screenshots/6-demo-tour.png)
 
 ## Features
 
@@ -55,6 +59,8 @@ The map window, with the route and where you are:
 - **Course pins:** `/aic test <id>` pins a course on the world map, and on the minimap too with TomTom, so you can follow it while you run. `/aic course` pins the course you last started and adds a TomTom arrow that leads you round it.
 - **Silent by default:** no overlay and no chat spam. The optional HUD and lap messages are one command away.
 - **Your own tracks:** calibrate any loop in the game, in a few commands.
+- **A demo tour:** `/aic demo` shows every feature in the real windows, with made-up laps marked DEMO. Nothing is saved or sent while it runs.
+- **What's new:** after an update, a small popup shows what changed; `/aic whatsnew` shows it again.
 
 ## Supported clients
 
@@ -75,6 +81,8 @@ Classic Era isn't supported yet. It may come in a later version.
 1. Go to the Orgrimmar bank roof on a Horde character.
 2. Run laps. That's it.
 3. Type `/aic` to see your stats.
+
+New here? Type `/aic demo` for a two-minute tour of every feature, with made-up laps.
 
 Click the buttons at the top of the stats window to pick the characters and lap spot from a dropdown.
 - **Characters:** grouped by ruleset (PvE or PvP), then by faction when a group has both. Every level has an "All ... Characters" choice.
@@ -120,6 +128,8 @@ The routes are traced from the game's own minimap tiles, the patrol paths of cit
 | `/aic` | Open the stats window |
 | `/aic settings` (or `/aic options`) | List your settings, each with the command that changes it |
 | `/aic log off|basic|verbose` | How much the addon logs to chat. Off by default (your choice is kept across updates); basic adds routine lines (a course started, the login summary); verbose adds detail for chasing a problem. Lap messages (`/aic chat`), warnings and replies to your commands always show |
+| `/aic demo` | A two-minute tour of every feature, with made-up characters and laps marked DEMO. `/aic demo next`, `back`, `off` and `list`, or the buttons on the tour panel. Lap counting pauses and nothing is saved during it |
+| `/aic whatsnew` | Show what's new in this version again |
 | `/aic help` (or `/aic ?`) | List the commands in game. A mistyped command says so in one line and points here |
 | `/aic hud` | Toggle the on-screen HUD (shift-drag to move, right-click to open stats). The Show HUD / Hide HUD button in the stats window does the same |
 | `/aic chat` | Toggle lap-complete messages |
@@ -193,6 +203,34 @@ Another addon is using the same command. Use `/idlecup` instead.
 - On WoW Forever, Org500 uses the Classic Era measurement of the roof, which assumes the roof is the same.
 - `/aic compare` is alpha: it hasn't been tested with other players yet, so treat its numbers as a preview.
 - Without TomTom, `/aic course` and `/aic test` don't show their pins on the world map on WoW Forever. They still say which course is pinned. Install TomTom to see the pins and get the arrow.
+
+<!-- feature-status:start -->
+## Feature status
+
+### Released
+
+- **Track links in chat:** [Your tracks] at the end of `/aic spot` lists your tracks (like `/aic track list`), and each track in the list has [Export] and [Delete] (like `/aic track export` and `delete`). [Delete] asks first.
+- **Self-test button** in the stats window: the same checks as `/aic selftest`.
+- **Pin course button** in the map window, beside Previous: the same as `/aic course`.
+- **Help:** `/aic help` (or `/aic ?`) lists the commands. A mistyped command now says "Unknown command ... /aic help lists them" in one line instead of printing the whole list.
+- **Chat logging levels:** `/aic log off|basic|verbose` (and shown in `/aic settings`). Off by default, so the addon stays quiet, and your choice is kept across updates; basic adds routine lines such as the course you just started; verbose adds detail for chasing a problem. Lap messages (`/aic chat`), warnings and replies to your commands always show.
+- **Settings list:** `/aic settings` and `/aic options` list your settings (HUD, lap messages, the lap-type threshold, estimated courses, compare sharing), each with the command that changes it. They work after `/idlecup` and `/org500` too.
+- **Show HUD button** in the stats window, beside Map (Hide HUD while it's shown): the same as `/aic hud`.
+- **Clear pins button and link:** two more ways to remove course pins besides `/aic test clear` and `/aic course clear`: a Clear pins button in the map window, and a [Clear] link at the end of the message that pinned them.
+- **Spots button** in the stats window lists the spots in your city, like `/aic spot`.
+- **Compare button** in the stats window opens the lap board, like `/aic compare` (still alpha).
+- **Calibrate link:** `/aic spot` has a [Calibrate] link beside each spot's [Mark path]: it starts calibrating that spot, like `/aic spot <id>`.
+- **Automatic lap counting** on 16 courses in Orgrimmar, Undercity, Thunder Bluff, Stormwind, Ironforge and Darnassus, from the Orgrimmar bank roof (Org500) to Fountain Derby. No start or stop button: it works out which line you ran from your position.
+- **Lap types** on the ring courses: Org500 has Inner, Middle and Outer laps, Fountain Derby Inner, Middle and Outer, Bank Fountain Close and Wide. A lap that wanders between bands counts as the tightest one, and Mixed shows how many did.
+- **Stats** per character and across your account: session, today, 7 and 30 days and all time, with laps per hour. `/aic` opens the stats window, with dropdowns for characters (by ruleset and faction) and spots (by city).
+- **HUD:** a small display of today's laps and the lap you're on, shown only where there's a course.
+- **Spot list and map:** `/aic spot` lists the courses in your city, with a description of each and a [Mark path] link. `/aic map` shows every route with your position on it.
+- **Course pins:** `/aic test <id>` pins a course on the map, and `/aic course` pins the one you're running. With TomTom, the pins show on the minimap too and an arrow points to the next one.
+- **Measure your own course** with `/aic spot <id>`: courses without a measurement run on estimates traced from the map.
+- **Self-test:** `/aic selftest` checks the addon on your client, and the optional Mechanic developer addon shows the same checks.
+- **Compare (alpha):** `/aic compare`, a lap board of you, your friends, your group and your target, for players who run the addon too. It hasn't been tested with other players yet.
+
+<!-- feature-status:end -->
 
 ## More
 

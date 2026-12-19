@@ -186,6 +186,15 @@ local function Print(msg)
   print("|cff33ccffAzeroth Idle Cup:|r " .. tostring(msg))
 end
 
+-- The one guard for the demo tour (Demo.lua): while it runs, everything that acts outside the addon's own windows
+-- (addon messages to other players, TomTom waypoints, map pins) or would change saved data (settings, tracks, wipe)
+-- is refused where it starts, by asking this. Returns true when it refused.
+ns.DemoRefuse = function()
+  if not ns.demo then return false end
+  if not ns.demoQuiet then Print("Not during the demo tour: /aic demo off ends it.") end
+  return true
+end
+
 -- Mechanic (a developer's addon, github.com/Falkicon/Mechanic) is optional: when it's installed, its
 -- MechanicLib is in LibStub and we report to it; otherwise none of this does anything. We never embed it.
 local function MechanicLib()
@@ -727,8 +736,9 @@ local function Tick()
   if not db or not char then return end
 
   local map, wx, wy, mx, my = GetPositions()
-  -- The course arrow works from pins alone, so it runs even with no tracks to count laps on.
+  -- The course arrow works from pins alone, so it runs even with no tracks to count laps on (and in the demo tour).
   if map and UpdateCourseNav then UpdateCourseNav(map, wx, wy, mx, my) end
+  if ns.demo then return end -- the demo tour pauses lap counting
   if #db.tracks == 0 then return end
   if not map then
     currentMap = nil
@@ -788,6 +798,7 @@ end
 local function AccumTime()
   if not char then return end
   local now = GetTime()
+  if ns.demo then lastTimeStamp = now return end -- time spent in the demo tour isn't counted
   if lastTimeStamp then
     local d = now - lastTimeStamp
     if d > 30 then d = 30 end
@@ -1183,8 +1194,10 @@ local function CreateWindow(name, width, height, titleText)
     if close.UnregisterAllEvents then close:UnregisterAllEvents() end
     close:SetScript("OnClick", function() f:Hide() end)
   end
+  if ns.DemoMark then ns.DemoMark(f) end
   return f
 end
+ns.CreateWindow = CreateWindow -- the What's new popup (WhatsNew.lua) uses the same window
 
 function ns.CreateUI()
   local f = CreateWindow("AzerothIdleCupFrame", 630, 280, "Azeroth Idle Cup")
@@ -1309,6 +1322,7 @@ function ns.CreateHUD()
   f.text:SetPoint("TOPLEFT", 8, -7)
   f.text:SetJustifyH("LEFT")
   f:Hide()
+  if ns.DemoMark then ns.DemoMark(f) end
   hud = f
 end
 
@@ -1536,6 +1550,7 @@ function ns.FinishRing(p)
 end
 
 function ns.RingCommand(args)
+  if ns.DemoRefuse() then return end
   local sub, rest = args:match("^(%S*)%s*(.-)%s*$")
   sub = sub:lower()
 
@@ -1614,6 +1629,7 @@ end
 function ns.TrackCommand(args)
   local sub, rest = args:match("^(%S*)%s*(.-)%s*$")
   sub = sub:lower()
+  if sub ~= "list" and ns.DemoRefuse() then return end
 
   if sub == "new" then
     if rest == "" then
@@ -1860,7 +1876,8 @@ local function LapRule(spot)
       local names = (track and track.bandNames) or spot.bandNames or ZONE_NAMES
       local pct = (db and db.settings.minzone) or DEFAULT_MINZONE
       return string.format("A lap is one full circle round the middle, either way round. It counts as the tightest lap zone "
-        .. "that made up at least %d%% of it: five sections in %s and one in %s make a %s lap.", pct, names[2], names[1], names[1])
+        .. "that made up at least %d%% of it: five sections in %s and one in %s make %s %s lap.", pct, names[2], names[1],
+        names[1]:find("^[AEIOUaeiou]") and "an" or "a", names[1])
     elseif track and not track.estimated then
       return "A lap is one full circle round the middle, either way round."
     end
@@ -1958,6 +1975,7 @@ function ns.SpotCommand(args)
     return
   end
 
+  if ns.DemoRefuse() then return end
   if spot.kind == "rings" then
     local nb = spot.bands or 3
     local raw = {}
@@ -2711,6 +2729,7 @@ end
 
 -- Pins a course. Returns a description of where the pins went, or nil and the reason they couldn't be placed.
 local function PinCourse(spot)
+  if ns.DemoRefuse() then return nil, "The demo tour only explains course pins." end
   local mapID, pins = CoursePins(spot)
   if not mapID then return nil, "Can't place " .. spot.name .. " on the map on this client." end
 
@@ -3069,6 +3088,7 @@ end
 
 function ns.EstimateCommand(args)
   local arg = (args or ""):lower():match("^%s*(.-)%s*$")
+  if arg ~= "" and ns.DemoRefuse() then return end
   if arg == "on" then
     db.settings.estimates = true
     Journal("estimates", { on = true })
@@ -3176,6 +3196,26 @@ local SELF_TESTS = {
         Detail(d, "Interface", "Up to date for this client", "pass")
       end
       return ns.Summarize(d, "Running on " .. tostring(version))
+    end },
+
+  -- The demo tour's guard: with the tour on, pinning a course and settings commands are refused, and nothing is sent.
+  { id = "demoguard", name = "Demo tour guard", category = "Setup", run = function()
+      local d, was = {}, ns.demo
+      ns.demo, ns.demoQuiet = true, true
+      local ok, pinned = pcall(PinCourse, SPOTS[1])
+      Detail(d, "Course pins", (ok and not pinned) and "refused" or "NOT refused", (ok and not pinned) and "pass" or "fail")
+      Detail(d, "Settings and wipe", ns.DemoRefuse() and "refused" or "NOT refused", ns.DemoRefuse() and "pass" or "fail")
+      ns.demo, ns.demoQuiet = was, nil
+      Detail(d, "Outside the demo", ns.DemoRefuse() and "refused" or "allowed", ns.DemoRefuse() and "fail" or "pass")
+      return ns.Summarize(d, "The demo tour can't pin, send or change saved data")
+    end },
+
+  -- The What's new highlights (WhatsNew.lua): newest first, each X.Y.Z, short lines, none newer than this build.
+  { id = "whatsnew", name = "What's new highlights", category = "Setup", run = function()
+      local d = {}
+      local problems = ns.WhatsNewCheck and ns.WhatsNewCheck() or { "WhatsNew.lua didn't load" }
+      for _, p in ipairs(problems) do Detail(d, "Highlights", p, "fail") end
+      return ns.Summarize(d, string.format("%d versions with highlights", ns.WhatsNew and #ns.WhatsNew or 0))
     end },
 
   { id = "saved", name = "Saved data and this character", category = "Setup", run = function()
@@ -3427,7 +3467,7 @@ end
 
 local function Send(msg, channel, target)
   local comm = Comm()
-  if not comm then return false end
+  if not comm or ns.demo then return false end -- the demo tour never sends anything to other players
   return (pcall(comm.SendAddonMessage, COMM_PREFIX, msg, channel, target))
 end
 
@@ -3525,6 +3565,7 @@ function ns.PrintBoard(list)
 end
 
 function ns.CompareCommand(args)
+  if ns.DemoRefuse() then return end
   local sub, val = (args or ""):lower():match("^%s*(%S*)%s*(%S*)")
   if sub == "share" then
     if val == "on" then db.settings.share = nil elseif val == "off" then db.settings.share = false end
@@ -3586,7 +3627,37 @@ function ns.HelpText()
   Print("/aic compare (alpha, not tested yet) - your laps next to your friends', party's and target's, if they run the addon (share on|off). The Compare button in the stats window does the same")
   Print("/aic selftest (or the Self-test button in the stats window) - check the addon works on this client: maps, courses, a simulated lap of each")
   Print("/aic wipe confirm - delete ALL saved lap data (tracks are kept)")
+  Print("/aic demo - a two-minute tour of every feature, with made-up laps (demo next | back | off | list)   /aic whatsnew - what's new in this version")
 end
+
+-- The demo tour (Demo.lua) shows made-up data in the real windows. It reads the state below, swaps in in-memory
+-- copies, and puts the real ones back when it ends. RoofLapsDB itself is never replaced, so nothing it shows is saved.
+ns.DemoState = function(new)
+  local old = { db = db, char = char, charKey = charKey, trackState = trackState, currentMap = currentMap,
+    inZone = inZone, scope = scope, selectedSpot = selectedSpot, myFaction = myFaction }
+  if new then
+    db, char, charKey, trackState = new.db, new.char, new.charKey, new.trackState
+    currentMap, inZone, scope, selectedSpot = new.currentMap, new.inZone, new.scope, new.selectedSpot
+    UpdateHUD()
+    RefreshUI()
+  end
+  return old
+end
+ns.OpenStats = function() if not ui then ns.CreateUI() end ui:Show() if ui.Raise then ui:Raise() end end
+ns.OpenMap = function(which) OpenMap(which) end
+ns.ShowSpots = function(city) ns.ListSpots(city) end
+-- The tour's own pins (its pins step stages them for the course-arrow screenshot). TomTom doesn't save them
+-- (persistent = false), and the tour removes them when it ends. Players' Pin course stays refused by the guard.
+ns.DemoPins = function(id)
+  local spot = ns.FindCourse(id)
+  if not spot then return end
+  local was = ns.demo
+  ns.demo = false
+  local where = PinCourse(spot)
+  ns.demo = was
+  return where
+end
+ns.DemoUnpin = function() return ClearCoursePins() end
 
 SLASH_AZEROTHIDLECUP1 = "/aic"
 SLASH_AZEROTHIDLECUP2 = "/idlecup"
@@ -3595,9 +3666,15 @@ SlashCmdList["AZEROTHIDLECUP"] = function(msg)
   if not db then return end
   local cmd, rest = (msg or ""):match("^(%S*)%s*(.-)%s*$")
   cmd = cmd:lower()
+  -- Changing a setting or wiping laps changes saved data: not during the demo tour.
+  if (cmd == "chat" or cmd == "wipe" or ((cmd == "log" or cmd == "minzone") and rest ~= "")) and ns.DemoRefuse() then return end
 
   if cmd == "" or cmd == "show" or cmd == "stats" then
     ToggleUI()
+  elseif cmd == "demo" and ns.DemoCommand then
+    ns.DemoCommand(rest)
+  elseif (cmd == "whatsnew" or cmd == "new") and ns.ShowWhatsNew then
+    ns.ShowWhatsNew(true)
   elseif cmd == "settings" or cmd == "options" then
     ns.SettingsCommand()
   elseif cmd == "log" then
@@ -3789,6 +3866,9 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     -- Intentionally silent on login (/aic debug reports inactive tracks).
 
   elseif event == "PLAYER_ENTERING_WORLD" then
+    -- A loading screen ends the demo tour: its made-up data goes, and lap counting comes back.
+    if ns.demo and ns.DemoEnd then ns.DemoEnd() end
+    if ns.WhatsNewOnLogin then ns.WhatsNewOnLogin(freshInstall) end
     if not char then return end
     -- arg1 = isInitialLogin. A fresh login starts a new session; /reload keeps it.
     if arg1 then char.session = NewSession() end
@@ -3799,6 +3879,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     UpdateHUD()
 
   elseif event == "PLAYER_LOGOUT" then
+    if ns.demo and ns.DemoEnd then ns.DemoEnd() end
     AccumTime()
   end
 end)

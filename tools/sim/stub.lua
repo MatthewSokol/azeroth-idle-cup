@@ -138,6 +138,9 @@ local function loadAddon(pkg, faction, withTomTom, fresh)
   local ns = { withSoon = rawget(_G, "SIM_HIDE_SOON") ~= true } -- coming-soon spots stay testable
   assert(load(SRC["maps_" .. pkg], "=maps_" .. pkg))("AzerothIdleCup-" .. pkg, ns)
   assert(load(SRC["main_" .. pkg], "=main_" .. pkg))("AzerothIdleCup-" .. pkg, ns)
+  for _, k in ipairs({ "whatsnew_", "demo_", "shots_" }) do
+    if SRC[k .. pkg] and not (k == "shots_" and rawget(_G, "SIM_PACKAGED")) then assert(load(SRC[k .. pkg], "=" .. k .. pkg))("AzerothIdleCup-" .. pkg, ns) end
+  end
   fire("ADDON_LOADED", "AzerothIdleCup-" .. pkg)
   fire("PLAYER_LOGIN")
   return ns, canvas
